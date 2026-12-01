@@ -11,8 +11,14 @@ export default class User {
     }
 
     static async syncLogin() {
-        const response = await fetch(`${process.env.CLUB_250_BASE_URL}/api/whoami`, {credentials: 'include'});
+        const response = await fetch(
+            `${process.env.CLUB_250_BASE_URL}/api/whoami`,
+            {credentials: 'include', cache: 'no-store'},
+        );
         const body = await response.text();
+
+        // Anonymous visits are expected now that every page attempts synchronization.
+        if (response.status === 403) return;
 
         if (!response.ok) {
             return console.error('Login sync failed:', response.status, response.statusText, body);

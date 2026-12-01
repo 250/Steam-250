@@ -62,8 +62,6 @@ class S250 {
         form['openid.return_to'].value =
             `${process.env.CLUB_250_BASE_URL}/steam/login?r=${location.origin + location.pathname}`
 
-        document.querySelector('#lout button')!.addEventListener('click', _ => localStorage.setItem('login', 'sync'));
-
         // Club 250 logout signal.
         if (location.hash === '#!') {
             User.syncLogout();
@@ -71,11 +69,8 @@ class S250 {
             console.debug('Club 250 logout signal received.');
         }
 
-        // Trigger login sync on post-back.
-        if (localStorage.getItem('login') === 'sync') {
-            localStorage.removeItem('login');
-            User.syncLogin();
-        }
+        // Sync every visit to refresh identity and accrue daily Steam 250 points on Club 250.
+        User.syncLogin();
     }
 
     /**
