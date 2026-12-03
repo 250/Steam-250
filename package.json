@@ -29,10 +29,13 @@
     "vite": "8.3.0"
   },
   "scripts": {
-    "watch": "dotenvx run -f webpack/.env.local -f webpack/.env -- rspack --config webpack/webpack.config.mjs --watch",
-    "build": "dotenvx run -f webpack/.env -- rspack --config webpack/webpack.config.mjs --mode production",
-    "storybook": "dotenvx run -f webpack/.env -- storybook dev --config-dir storybook --port 6006 --ci",
-    "build-storybook": "dotenvx run -f webpack/.env -- storybook build --config-dir storybook"
+    "dotenvx": "dotenvx run -f webpack/.env.local -f webpack/.env --",
+    "watch": "pnpm run dotenvx rspack --config webpack/webpack.config.mjs --watch",
+    "build-dev": "pnpm run dotenvx rspack --config webpack/webpack.config.mjs",
+    "build": "pnpm run dotenvx rspack --config webpack/webpack.config.mjs --mode production",
+    "headless": "dotenvx run -f webpack/.env.headless -- \"./bin/go headless\"",
+    "storybook": "pnpm run dotenvx storybook dev --config-dir storybook --port 6006 --ci",
+    "build-storybook": "pnpm run dotenvx storybook build --config-dir storybook"
   },
   "dependencies": {
     "chroma-js": "^2.4.2",

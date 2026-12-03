@@ -2,7 +2,13 @@
 
 cd "$(dirname "$0")"/.. || exit
 
+[[ $CLUB_250_BASE_URL && $CLUB_250_STATIC_BASE_URL ]] || {
+	>&2 echo Missing required variables.
+	exit 1
+}
+
 mkdir --parents headless
 cp --archive --link site/*.html headless
 
-APP_ENV=headless CLUB_250_BASE_URL=https://headless.club.dev.steam250.com pnpm build
+# Existing env vars outrank dotenvx files.
+APP_ENV=headless pnpm run build
