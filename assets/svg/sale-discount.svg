@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.5 -3.5 24 24">
     <defs>
         <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
             <stop stop-color="#f1bf69"/>
@@ -6,20 +6,21 @@
         </linearGradient>
         <style>
             .background, .percent {
-                transform-box: view-box;
-                transform-origin: 8.5px 8.5px;
+                transform-box: fill-box;
+                transform-origin: center;
             }
             .background { animation: rotate 60s linear infinite; }
             .percent {
                 fill: #130b1d;
+                translate: .1425px 0;
                 animation: swing 3s ease-in-out infinite;
             }
             @keyframes rotate {
                 to { transform: rotate(360deg); }
             }
             @keyframes swing {
-                0%, 100% { transform: rotate(-12deg); }
-                50% { transform: rotate(12deg); }
+                0%, 100% { transform: rotate(-10deg); }
+                50% { transform: rotate(10deg); }
             }
             @media (prefers-reduced-motion: reduce) {
                 .background, .percent { animation: none; }
