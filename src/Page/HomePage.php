@@ -35,6 +35,8 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
 
     private int $rankingCount;
 
+    private const UPCOMING_SALE_WINDOW_SECONDS = 14 * 24 * 60 * 60;
+
     private const APP_MEDIA_MAP = [
         TrendRanking::class => 'library_hero',
         GameOfTheDayRanking::class => 'library_hero',
@@ -90,6 +92,11 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
         $stories = Queries::fetchStories($this->database);
         $hashes = $this->fetchAppMedia('library_hero', $stories, 'Stories');
         array_walk($stories, static fn (&$story) => $story['media_hash'] = $hashes['app_media'][$story['app_id']]);
+        $stories = self::addSaleStory(
+            $stories,
+            Queries::fetchSale($this->database),
+            new \DateTimeImmutable(),
+        );
 
         return parent::export() + compact('rankings', 'stories') +
             [
@@ -98,6 +105,51 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
                 'total_days' => new \DateTimeImmutable('Nov 25 2017')->diff(new \DateTime())->days,
             ]
         ;
+    }
+
+    private static function addSaleStory(array $stories, ?array $sale, \DateTimeImmutable $now): array
+    {
+        if (!$sale) {
+            return $stories;
+        }
+
+        $start = new \DateTimeImmutable($sale['start']);
+        $end = new \DateTimeImmutable($sale['end']);
+        $nowTimestamp = $now->getTimestamp();
+        $startTimestamp = $start->getTimestamp();
+
+        if ($startTimestamp <= $nowTimestamp && $nowTimestamp < $end->getTimestamp()) {
+            $active = true;
+        } elseif (
+            $startTimestamp > $nowTimestamp
+            && $startTimestamp <= $nowTimestamp + self::UPCOMING_SALE_WINDOW_SECONDS
+        ) {
+            $active = false;
+        } else {
+            return $stories;
+        }
+
+        $timezone = new \DateTimeZone('America/Los_Angeles');
+        $saleStory = [
+            'label' => $active ? 'Live now · Steam Sale' : 'Upcoming · Steam Sale',
+            'headline' => $sale['name'] . ($active ? ' is live now' : ' is coming soon'),
+            'summary' => $active
+                ? 'Discover discounts across Steam during the official seasonal sale.'
+                : 'Mark your calendar for Steam’s official seasonal sale and get ready to discover discounts across the store.',
+            'sale' => [
+                'active' => $active,
+                'start' => $start->setTimezone($timezone),
+                'end' => $end->setTimezone($timezone),
+            ],
+        ];
+
+        if ($active) {
+            array_unshift($stories, $saleStory);
+        } else {
+            $stories[] = $saleStory;
+        }
+
+        return $stories;
     }
 
     private function applyKeystoneTag(array $apps): array

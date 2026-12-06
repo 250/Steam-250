@@ -371,6 +371,69 @@ main {
           display: flex;
           gap: 1rem;
         }
+
+        &.sale {
+          justify-content: center;
+
+          background:
+            radial-gradient(circle at 85% 15%, #b36f4740, transparent 45%),
+            linear-gradient(135deg, #291833, #130b1d 75%);
+
+          &:before {
+            inset: 50% 3rem auto auto;
+            width: min(24rem, 60%);
+            height: auto;
+            aspect-ratio: 1;
+
+            opacity: .14;
+            background: linear-gradient(135deg, #f1bf69, #d98c5f);
+            mask: url('/svg/discount.svg') no-repeat center/contain;
+            rotate: -12deg;
+            translate: 0 -50%;
+          }
+
+          &:after {
+            opacity: 1;
+            background: linear-gradient(90deg, #130b1d80, transparent 75%);
+          }
+
+          .sale-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .75rem 2rem;
+            margin: -8px 0 24px;
+
+            &:before {
+              content: '';
+              align-self: center;
+              width: 1.5rem;
+              aspect-ratio: 1;
+
+              background: #f1bf69;
+              #icons.calendar();
+            }
+
+            >span {
+              display: flex;
+              flex-direction: column;
+              gap: 4px;
+            }
+
+            small {
+              color: #d3beeb99;
+              font-size: 10px;
+              font-weight: 800;
+              letter-spacing: 1px;
+              text-transform: uppercase;
+            }
+
+            time {
+              color: #ebddf7;
+              font-size: 13px;
+              font-weight: 600;
+            }
+          }
+        }
       }
 
       h3 {

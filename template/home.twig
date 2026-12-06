@@ -48,15 +48,38 @@
                     {% endfor %}
                 </aside>
                 {% for story in stories %}
-                <article {{ not loop.first ? 'hidden' }}>
-                    {{ _self.img(story.app_id, story.media_hash) }}
-                    <span class="label">{{ story.label }}</span>
-                    <h3>{{ story.headline }}</h3>
-                    <p>{{ story.summary }}</p>
-                    <div>
-                        <a href="{{ club250 }}/go/story/{{ story.slug }}" class="button pri">Read Story</a>
-                        <a href="{{ club250 }}/app/{{ story.app_id }}" class="button 2nd">View Game</a>
-                    </div>
+                <article {{ story.sale is defined ? 'class="sale"' }} {{ not loop.first ? 'hidden' }}>
+                    {% if story.sale is defined %}
+                        <span class="label">{{ story.label }}</span>
+                        <h3>{{ story.headline }}</h3>
+                        <p>{{ story.summary }}</p>
+                        <p class="sale-dates">
+                            <span>
+                                <small>{{ story.sale.active ? 'Started' : 'Starts' }}</small>
+                                <time datetime="{{ story.sale.start|date('c', 'America/Los_Angeles') }}">
+                                    {{ story.sale.start|date('j F Y \\a\\t g:i A T', 'America/Los_Angeles') }}
+                                </time>
+                            </span>
+                            <span>
+                                <small>Ends</small>
+                                <time datetime="{{ story.sale.end|date('c', 'America/Los_Angeles') }}">
+                                    {{ story.sale.end|date('j F Y \\a\\t g:i A T', 'America/Los_Angeles') }}
+                                </time>
+                            </span>
+                        </p>
+                        <div>
+                            <a href="https://store.steampowered.com/" class="button pri">Browse sale on Steam</a>
+                        </div>
+                    {% else %}
+                        {{ _self.img(story.app_id, story.media_hash) }}
+                        <span class="label">{{ story.label }}</span>
+                        <h3>{{ story.headline }}</h3>
+                        <p>{{ story.summary }}</p>
+                        <div>
+                            <a href="{{ club250 }}/go/story/{{ story.slug }}" class="button pri">Read Story</a>
+                            <a href="{{ club250 }}/app/{{ story.app_id }}" class="button 2nd">View Game</a>
+                        </div>
+                    {% endif %}
                 </article>
                 {% endfor %}
                 {% if stories|length > 1 %}
