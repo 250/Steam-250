@@ -129,11 +129,26 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
             return $stories;
         }
 
-        $remaining = max(0, ($active ? $end : $start)->getTimestamp() - $nowTimestamp);
+        $remainingMilliseconds = max(
+            0,
+            ($active ? $end : $start)->getTimestamp() * 1000 - (int)$now->format('Uv'),
+        );
+        $remaining = intdiv($remainingMilliseconds, 1000);
         $days = intdiv($remaining, 24 * 60 * 60);
         $hours = intdiv($remaining, 60 * 60) % 24;
         $minutes = intdiv($remaining, 60) % 60;
         $seconds = $remaining % 60;
+        $milliseconds = $remainingMilliseconds % 1000;
+        $highlight = array_find_key(
+            [
+                'days' => $days,
+                'hours' => $hours,
+                'minutes' => $minutes,
+                'seconds' => $seconds,
+                'milliseconds' => $milliseconds,
+            ],
+            static fn (int $value): bool => $value > 0,
+        );
 
         $timezone = new \DateTimeZone('America/Los_Angeles');
         $saleStory = [
@@ -149,6 +164,11 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
                     'hours' => $hours,
                     'minutes' => $minutes,
                     'seconds' => $seconds,
+                    'milliseconds' => $milliseconds,
+                    'milliseconds_visible' => $remainingMilliseconds > 0
+                        && $remainingMilliseconds <= 24 * 60 * 60 * 1000,
+                    'highlight' => $highlight,
+                    'urgent' => $remainingMilliseconds > 0 && $remainingMilliseconds <= 6 * 60 * 60 * 1000,
                     'compact' => sprintf('%dd %02dh', $days, $hours),
                 ],
             ],

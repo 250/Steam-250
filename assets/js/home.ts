@@ -57,43 +57,98 @@ if (storiesSection) {
         const countdownLabel = saleArticle.querySelector<HTMLElement>('[data-sale-countdown-label]')!;
         const labels = storiesSection.querySelectorAll<HTMLElement>('[data-sale-label]');
         const cta = saleArticle.querySelector<HTMLAnchorElement>('.sale-cta')!;
-        const daysElement = saleArticle.querySelector<HTMLElement>('[data-sale-days]')!;
-        const hoursElement = saleArticle.querySelector<HTMLElement>('[data-sale-hours]')!;
-        const minutesElement = saleArticle.querySelector<HTMLElement>('[data-sale-minutes]')!;
-        const secondsElement = saleArticle.querySelector<HTMLElement>('[data-sale-seconds]')!;
+        const countdown = saleArticle.querySelector<HTMLElement>('.sale-countdown')!;
+        const activeDot = saleTab.querySelector<HTMLElement>('[data-sale-active-dot]')!;
+        const millisecondsUnit = saleArticle.querySelector<HTMLElement>('[data-sale-milliseconds-unit]')!;
+        const millisecondsSeparator = saleArticle.querySelector<HTMLElement>('[data-sale-milliseconds-separator]')!;
+        const segments: [element: HTMLElement, value: number, digits: number][] = [
+            [saleArticle.querySelector<HTMLElement>('[data-sale-days]')!, 0, 1],
+            [saleArticle.querySelector<HTMLElement>('[data-sale-hours]')!, 0, 2],
+            [saleArticle.querySelector<HTMLElement>('[data-sale-minutes]')!, 0, 2],
+            [saleArticle.querySelector<HTMLElement>('[data-sale-seconds]')!, 0, 2],
+            [saleArticle.querySelector<HTMLElement>('[data-sale-milliseconds]')!, 0, 3],
+        ];
+        let interval: number | undefined;
+        let frame: number | undefined;
 
         const updateSaleCountdown = () => {
             const now = Date.now();
             const started = now >= start;
             const active = started && now < end;
             const target = started ? end : start;
-            const remaining = Math.max(0, Math.floor((target - now) / 1000));
-            const days = Math.floor(remaining / 86400);
-            const hours = Math.floor(remaining / 3600) % 24;
-            const minutes = Math.floor(remaining / 60) % 60;
-            const seconds = remaining % 60;
+            const difference = Math.max(0, target - now);
+            const remaining = Math.floor(difference / 1000);
+            const precise = difference > 0 && difference <= 86400000;
+            const urgent = difference > 0 && difference <= 21600000;
 
-            compact.textContent = `${days}d ${hours.toString().padStart(2, '0')}h`;
+            compact.textContent = `${Math.floor(remaining / 86400)}d ${
+                (Math.floor(remaining / 3600) % 24).toString().padStart(2, '0')
+            }h`;
             const ended = started && !active;
             countdownLabel.textContent = ended ? 'Ended' : active ? 'Ends In' : 'Starts In';
             for (const label of labels) {
                 label.textContent = ended ? 'Sale Ended' : active ? 'Active Sale' : 'Upcoming Sale';
             }
             cta.hidden = !active;
+            activeDot.hidden = !active;
+            countdown.classList.toggle('urgent', urgent);
 
-            daysElement.textContent = days.toString();
-            hoursElement.textContent = hours.toString().padStart(2, '0');
-            minutesElement.textContent = minutes.toString().padStart(2, '0');
-            secondsElement.textContent = seconds.toString().padStart(2, '0');
+            segments[0][1] = Math.floor(remaining / 86400);
+            segments[1][1] = Math.floor(remaining / 3600) % 24;
+            segments[2][1] = Math.floor(remaining / 60) % 60;
+            segments[3][1] = remaining % 60;
+            segments[4][1] = difference % 1000;
+
+            let first = true;
+            for (const [element, value, digits] of segments) {
+                const highlighted = first && value > 0;
+                first &&= !highlighted;
+
+                element.textContent = value.toString().padStart(digits, '0');
+                element.classList.toggle('sale-highlight', highlighted);
+            }
+            millisecondsUnit.hidden = !precise;
+            millisecondsSeparator.hidden = !precise;
+
+            return precise;
         };
 
-        updateSaleCountdown();
-        setInterval(updateSaleCountdown, 1000);
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
-                updateSaleCountdown();
+        const schedule = (precise: boolean): void => {
+            if (interval !== undefined) {
+                clearInterval(interval);
+                interval = undefined;
             }
-        });
+            if (frame !== undefined) {
+                cancelAnimationFrame(frame);
+                frame = undefined;
+            }
+            if (document.hidden) {
+                return;
+            }
+
+            if (precise) {
+                const tick = () => {
+                    const precise = updateSaleCountdown();
+                    if (precise && !document.hidden) {
+                        frame = requestAnimationFrame(tick);
+                    } else {
+                        frame = undefined;
+                        schedule(precise);
+                    }
+                };
+                frame = requestAnimationFrame(tick);
+            } else {
+                interval = setInterval(() => {
+                    if (updateSaleCountdown()) {
+                        schedule(true);
+                    }
+                }, 1000);
+            }
+        };
+
+        const refresh = () => schedule(updateSaleCountdown());
+        refresh();
+        document.addEventListener('visibilitychange', refresh);
     }
 
     // Rotate the active story on a 10s timer, driven by the progress bar animation.
