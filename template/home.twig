@@ -68,7 +68,9 @@
                             </span>
                         </p>
                         <div>
-                            <a href="https://store.steampowered.com/" class="button pri">Browse sale on Steam</a>
+                            <a href="https://store.steampowered.com/" class="button pri">
+                                {{ story.sale.active ? 'Browse sale on Steam' : 'Visit the Steam store' }}
+                            </a>
                         </div>
                     {% else %}
                         {{ _self.img(story.app_id, story.media_hash) }}

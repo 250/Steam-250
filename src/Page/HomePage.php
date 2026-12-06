@@ -109,7 +109,7 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
 
     private static function addSaleStory(array $stories, ?array $sale, \DateTimeImmutable $now): array
     {
-        if (!$sale) {
+        if ($sale === null) {
             return $stories;
         }
 
