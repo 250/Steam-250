@@ -26,7 +26,8 @@
 {% macro sale_digit(unit, value, digits, countdown) %}
 <strong
     data-sale-{{ unit }}
-    class="{{ countdown.highlight == unit ? 'sale-highlight' }}"
+    class="{{ countdown.leading_zeros[unit] is defined ? 'sale-leading-zero' }}
+        {{ countdown.highlight == unit ? 'sale-highlight' }}"
 >
     {{ ('%0' ~ digits ~ 'd')|format(value) }}
 </strong>
@@ -95,7 +96,10 @@
                                 {{ story.sale.end|date('j F Y', 'America/Los_Angeles') }}
                             </time>
                         </p>
-                        <div class="sale-countdown{{ story.sale.countdown.urgent ? ' urgent' }}" role="timer">
+                        <div
+                            class="sale-countdown{{ story.sale.countdown.urgent ? ' urgent' }}{{ not story.sale.active ? ' upcoming' }}"
+                            role="timer"
+                        >
                             <span class="sale-countdown-title" data-sale-countdown-label>
                                 {{ story.sale.active ? 'Ends In' : 'Starts In' }}
                             </span>

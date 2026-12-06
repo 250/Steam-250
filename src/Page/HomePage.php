@@ -139,15 +139,18 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
         $minutes = intdiv($remaining, 60) % 60;
         $seconds = $remaining % 60;
         $milliseconds = $remainingMilliseconds % 1000;
-        $highlight = array_find_key(
-            [
-                'days' => $days,
-                'hours' => $hours,
-                'minutes' => $minutes,
-                'seconds' => $seconds,
-                'milliseconds' => $milliseconds,
-            ],
-            static fn (int $value): bool => $value > 0,
+        $units = [
+            'days' => $days,
+            'hours' => $hours,
+            'minutes' => $minutes,
+            'seconds' => $seconds,
+            'milliseconds' => $milliseconds,
+        ];
+        $highlight = array_find_key($units, static fn (int $value): bool => $value > 0);
+        $leadingZeros = array_slice(
+            $units,
+            0,
+            $highlight === null ? count($units) : array_search($highlight, array_keys($units), true),
         );
 
         $timezone = new \DateTimeZone('America/Los_Angeles');
@@ -168,6 +171,7 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
                     'milliseconds_visible' => $remainingMilliseconds > 0
                         && $remainingMilliseconds <= 24 * 60 * 60 * 1000,
                     'highlight' => $highlight,
+                    'leading_zeros' => $leadingZeros,
                     'urgent' => $remainingMilliseconds > 0 && $remainingMilliseconds <= 6 * 60 * 60 * 1000,
                     'compact' => sprintf('%dd %02dh', $days, $hours),
                 ],

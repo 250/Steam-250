@@ -92,6 +92,7 @@ if (storiesSection) {
             cta.hidden = !active;
             activeDot.hidden = !active;
             countdown.classList.toggle('urgent', urgent);
+            countdown.classList.toggle('upcoming', !started);
 
             segments[0][1] = Math.floor(remaining / 86400);
             segments[1][1] = Math.floor(remaining / 3600) % 24;
@@ -105,6 +106,7 @@ if (storiesSection) {
                 first &&= !highlighted;
 
                 element.textContent = value.toString().padStart(digits, '0');
+                element.classList.toggle('sale-leading-zero', first && value === 0);
                 element.classList.toggle('sale-highlight', highlighted);
             }
             millisecondsUnit.hidden = !precise;
