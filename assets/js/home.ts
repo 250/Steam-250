@@ -48,6 +48,52 @@ if (storiesSection) {
         });
     }
 
+    const saleTab = storiesSection.querySelector<HTMLElement>('[data-sale-tab]');
+    const saleArticle = storiesSection.querySelector<HTMLElement>('article.sale[data-sale-start][data-sale-end]');
+    if (saleTab && saleArticle) {
+        const start = Date.parse(saleArticle.dataset.saleStart!);
+        const end = Date.parse(saleArticle.dataset.saleEnd!);
+        const compact = saleTab.querySelector<HTMLElement>('[data-sale-compact]')!;
+        const countdownLabel = saleArticle.querySelector<HTMLElement>('[data-sale-countdown-label]')!;
+        const labels = storiesSection.querySelectorAll<HTMLElement>('[data-sale-label]');
+        const cta = saleArticle.querySelector<HTMLAnchorElement>('.sale-cta')!;
+        const daysElement = saleArticle.querySelector<HTMLElement>('[data-sale-days]')!;
+        const hoursElement = saleArticle.querySelector<HTMLElement>('[data-sale-hours]')!;
+        const minutesElement = saleArticle.querySelector<HTMLElement>('[data-sale-minutes]')!;
+        const secondsElement = saleArticle.querySelector<HTMLElement>('[data-sale-seconds]')!;
+
+        const updateSaleCountdown = () => {
+            const now = Date.now();
+            const active = now >= start;
+            const target = active ? end : start;
+            const remaining = Math.max(0, Math.floor((target - now) / 1000));
+            const days = Math.floor(remaining / 86400);
+            const hours = Math.floor(remaining / 3600) % 24;
+            const minutes = Math.floor(remaining / 60) % 60;
+            const seconds = remaining % 60;
+
+            compact.textContent = `${days}d ${hours.toString().padStart(2, '0')}h`;
+            countdownLabel.textContent = active ? 'Ends In' : 'Starts In';
+            for (const label of labels) {
+                label.textContent = active ? 'Active Sale' : 'Upcoming Sale';
+            }
+            cta.hidden = !active;
+
+            daysElement.textContent = days.toString();
+            hoursElement.textContent = hours.toString().padStart(2, '0');
+            minutesElement.textContent = minutes.toString().padStart(2, '0');
+            secondsElement.textContent = seconds.toString().padStart(2, '0');
+        };
+
+        updateSaleCountdown();
+        setInterval(updateSaleCountdown, 1000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                updateSaleCountdown();
+            }
+        });
+    }
+
     // Rotate the active story on a 10s timer, driven by the progress bar animation.
     const progress = storiesSection.querySelector<HTMLElement>('.progress');
     const storiesBox = storiesSection.querySelector<HTMLElement>(':scope > div');

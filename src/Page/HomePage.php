@@ -129,17 +129,28 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
             return $stories;
         }
 
+        $remaining = max(0, ($active ? $end : $start)->getTimestamp() - $nowTimestamp);
+        $days = intdiv($remaining, 24 * 60 * 60);
+        $hours = intdiv($remaining, 60 * 60) % 24;
+        $minutes = intdiv($remaining, 60) % 60;
+        $seconds = $remaining % 60;
+
         $timezone = new \DateTimeZone('America/Los_Angeles');
         $saleStory = [
-            'label' => $active ? 'Live now · Steam Sale' : 'Upcoming · Steam Sale',
-            'headline' => $sale['name'] . ($active ? ' is live now' : ' is coming soon'),
-            'summary' => $active
-                ? 'Discover discounts across Steam during the official seasonal sale.'
-                : 'Mark your calendar for Steam’s official seasonal sale and get ready to discover discounts across the store.',
+            'label' => $active ? 'Active Sale' : 'Upcoming Sale',
+            'headline' => $sale['name'],
+            'summary' => 'The official Steam seasonal sale brings discounts across the store.',
             'sale' => [
                 'active' => $active,
                 'start' => $start->setTimezone($timezone),
                 'end' => $end->setTimezone($timezone),
+                'countdown' => [
+                    'days' => $days,
+                    'hours' => $hours,
+                    'minutes' => $minutes,
+                    'seconds' => $seconds,
+                    'compact' => sprintf('%dd %02dh', $days, $hours),
+                ],
             ],
         ];
 

@@ -41,35 +41,91 @@
             <div>
                 <aside>
                     {% for story in stories %}
-                    <a href="#" {{ loop.first ? 'class="active"' }}>
-                        <span class="stories-tab-label">{{ story.label }}</span>
-                        <h4>{{ story.headline }}</h4>
+                    <a href="#" {{ loop.first ? 'class="active"' }} {{ story.sale is defined ? 'data-sale-tab' }}>
+                        <span class="stories-tab-label" {{ story.sale is defined ? 'data-sale-label' }}>
+                            {{ story.label }}
+                        </span>
+                        {% if story.sale is defined %}
+                            <span class="sale-tab-heading">
+                                <h4>{{ story.headline }}</h4>
+                                <strong data-sale-compact>{{ story.sale.countdown.compact }}</strong>
+                            </span>
+                            <span class="sale-tab-dates">
+                                <time datetime="{{ story.sale.start|date('c', 'America/Los_Angeles') }}">
+                                    {{ story.sale.start|date('j M', 'America/Los_Angeles') }}
+                                </time>
+                                <span aria-hidden="true">–</span>
+                                <time datetime="{{ story.sale.end|date('c', 'America/Los_Angeles') }}">
+                                    {{ story.sale.end|date('j M Y', 'America/Los_Angeles') }}
+                                </time>
+                            </span>
+                        {% else %}
+                            <h4>{{ story.headline }}</h4>
+                        {% endif %}
                     </a>
                     {% endfor %}
                 </aside>
                 {% for story in stories %}
-                <article {{ story.sale is defined ? 'class="sale"' }} {{ not loop.first ? 'hidden' }}>
+                <article
                     {% if story.sale is defined %}
-                        <span class="label">{{ story.label }}</span>
+                        class="sale"
+                        data-sale-start="{{ story.sale.start|date('c', 'America/Los_Angeles') }}"
+                        data-sale-end="{{ story.sale.end|date('c', 'America/Los_Angeles') }}"
+                    {% endif %}
+                    {{ not loop.first ? 'hidden' }}
+                >
+                    {% if story.sale is defined %}
+                        <span class="label" data-sale-label>{{ story.label }}</span>
                         <h3>{{ story.headline }}</h3>
                         <p>{{ story.summary }}</p>
                         <p class="sale-dates">
-                            <span>
-                                <small>{{ story.sale.active ? 'Started' : 'Starts' }}</small>
-                                <time datetime="{{ story.sale.start|date('c', 'America/Los_Angeles') }}">
-                                    {{ story.sale.start|date('j F Y \\a\\t g:i A T', 'America/Los_Angeles') }}
-                                </time>
-                            </span>
-                            <span>
-                                <small>Ends</small>
-                                <time datetime="{{ story.sale.end|date('c', 'America/Los_Angeles') }}">
-                                    {{ story.sale.end|date('j F Y \\a\\t g:i A T', 'America/Los_Angeles') }}
-                                </time>
-                            </span>
+                            <time datetime="{{ story.sale.start|date('c', 'America/Los_Angeles') }}">
+                                {{ story.sale.start|date('j F Y', 'America/Los_Angeles') }}
+                            </time>
+                            <span aria-hidden="true">–</span>
+                            <time datetime="{{ story.sale.end|date('c', 'America/Los_Angeles') }}">
+                                {{ story.sale.end|date('j F Y', 'America/Los_Angeles') }}
+                            </time>
                         </p>
+                        <div class="sale-countdown" role="timer">
+                            <span class="sale-countdown-title" data-sale-countdown-label>
+                                {{ story.sale.active ? 'Ends In' : 'Starts In' }}
+                            </span>
+                            <div class="sale-countdown-values">
+                                <span>
+                                    <strong data-sale-days>{{ story.sale.countdown.days }}</strong>
+                                    <small>Days</small>
+                                </span>
+                                <i aria-hidden="true">:</i>
+                                <span>
+                                    <strong data-sale-hours>
+                                        {{ '%02d'|format(story.sale.countdown.hours) }}
+                                    </strong>
+                                    <small>Hrs</small>
+                                </span>
+                                <i aria-hidden="true">:</i>
+                                <span>
+                                    <strong data-sale-minutes>
+                                        {{ '%02d'|format(story.sale.countdown.minutes) }}
+                                    </strong>
+                                    <small>Mins</small>
+                                </span>
+                                <i aria-hidden="true">:</i>
+                                <span>
+                                    <strong data-sale-seconds>
+                                        {{ '%02d'|format(story.sale.countdown.seconds) }}
+                                    </strong>
+                                    <small>Secs</small>
+                                </span>
+                            </div>
+                        </div>
                         <div>
-                            <a href="https://store.steampowered.com/" class="button pri">
-                                {{ story.sale.active ? 'Browse sale on Steam' : 'Visit the Steam store' }}
+                            <a
+                                href="https://store.steampowered.com/"
+                                class="button pri sale-cta"
+                                {{ not story.sale.active ? 'hidden' }}
+                            >
+                                Browse sale on Steam
                             </a>
                         </div>
                     {% else %}
