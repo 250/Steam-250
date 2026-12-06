@@ -97,7 +97,9 @@
                             </time>
                         </p>
                         <div
-                            class="sale-countdown{{ story.sale.countdown.urgent ? ' urgent' }}{{ not story.sale.active ? ' upcoming' }}"
+                            class="sale-countdown{{
+                                story.sale.countdown.urgent ? ' urgent'
+                            }}{{ not story.sale.active ? ' upcoming' }}"
                             role="timer"
                         >
                             <span class="sale-countdown-title" data-sale-countdown-label>
