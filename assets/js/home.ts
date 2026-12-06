@@ -64,8 +64,9 @@ if (storiesSection) {
 
         const updateSaleCountdown = () => {
             const now = Date.now();
-            const active = now >= start;
-            const target = active ? end : start;
+            const started = now >= start;
+            const active = started && now < end;
+            const target = started ? end : start;
             const remaining = Math.max(0, Math.floor((target - now) / 1000));
             const days = Math.floor(remaining / 86400);
             const hours = Math.floor(remaining / 3600) % 24;
@@ -73,9 +74,10 @@ if (storiesSection) {
             const seconds = remaining % 60;
 
             compact.textContent = `${days}d ${hours.toString().padStart(2, '0')}h`;
-            countdownLabel.textContent = active ? 'Ends In' : 'Starts In';
+            const ended = started && !active;
+            countdownLabel.textContent = ended ? 'Ended' : active ? 'Ends In' : 'Starts In';
             for (const label of labels) {
-                label.textContent = active ? 'Active Sale' : 'Upcoming Sale';
+                label.textContent = ended ? 'Sale Ended' : active ? 'Active Sale' : 'Upcoming Sale';
             }
             cta.hidden = !active;
 
