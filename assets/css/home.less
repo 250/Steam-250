@@ -427,16 +427,16 @@ main {
             radial-gradient(circle at 85% 15%, #b36f4740, transparent 45%),
             linear-gradient(135deg, #291833, #130b1d 75%);
 
-          &:before {
+          .sale-discount {
+            position: absolute;
             inset: 50% 3rem auto auto;
+            z-index: 0;
             width: min(24rem, 60%);
             height: auto;
             aspect-ratio: 1;
 
             opacity: .14;
-            background: linear-gradient(135deg, #f1bf69, #d98c5f);
-            mask: url('/svg/discount.svg') no-repeat center/contain;
-            rotate: -12deg;
+            pointer-events: none;
             translate: 0 -50%;
           }
 

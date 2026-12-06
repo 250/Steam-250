@@ -84,6 +84,13 @@
                     {{ not loop.first ? 'hidden' }}
                 >
                     {% if story.sale is defined %}
+                        <object
+                            class="sale-discount"
+                            type="image/svg+xml"
+                            data="/svg/sale-discount.svg"
+                            aria-hidden="true"
+                            tabindex="-1"
+                        ></object>
                         <span class="label" data-sale-label>{{ story.label }}</span>
                         <h3>{{ story.headline }}</h3>
                         <p>{{ story.summary }}</p>
