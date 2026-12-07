@@ -4,9 +4,9 @@
             <rect x="-0.41" y="-0.18" width="17.42" height="17.42"/>
         </clipPath>
         <style>
-            .words { animation: words-loop 8s linear infinite; }
+            .words { animation: words-loop 2s linear infinite; }
             @keyframes words-loop {
-                to { transform: translateY(-17.42px); }
+                to { transform: translateY(3.6px); }
             }
             @media (prefers-reduced-motion: reduce) {
                 .words { animation: none; }
@@ -23,17 +23,23 @@
         aria-hidden="true"
     >
         <g class="words">
-            <text x="-0.41" y="-8.71" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+            <text x="-0.41" y="-10.8" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+                transform="scale(1 1.2)">SALESALESALESALE</text>
+            <text x="-0.41" y="-7.2" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+                transform="scale(1 1.2)">SALESALESALESALE</text>
+            <text x="-0.41" y="-3.6" textLength="17.42" lengthAdjust="spacingAndGlyphs"
                 transform="scale(1 1.2)">SALESALESALESALE</text>
             <text x="-0.41" y="0" textLength="17.42" lengthAdjust="spacingAndGlyphs"
                 transform="scale(1 1.2)">SALESALESALESALE</text>
-            <text x="-0.41" y="8.71" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+            <text x="-0.41" y="3.6" textLength="17.42" lengthAdjust="spacingAndGlyphs"
                 transform="scale(1 1.2)">SALESALESALESALE</text>
-            <text x="-0.41" y="17.42" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+            <text x="-0.41" y="7.2" textLength="17.42" lengthAdjust="spacingAndGlyphs"
                 transform="scale(1 1.2)">SALESALESALESALE</text>
-            <text x="-0.41" y="26.13" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+            <text x="-0.41" y="10.8" textLength="17.42" lengthAdjust="spacingAndGlyphs"
                 transform="scale(1 1.2)">SALESALESALESALE</text>
-            <text x="-0.41" y="34.84" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+            <text x="-0.41" y="14.4" textLength="17.42" lengthAdjust="spacingAndGlyphs"
+                transform="scale(1 1.2)">SALESALESALESALE</text>
+            <text x="-0.41" y="18" textLength="17.42" lengthAdjust="spacingAndGlyphs"
                 transform="scale(1 1.2)">SALESALESALESALE</text>
         </g>
     </g>
