@@ -71,7 +71,11 @@
             <use href="#sale-line"/>
         </pattern>
         <style>
-            .background, .percent, .words-rotation {
+            .background, .words-rotation {
+                transform-box: view-box;
+                transform-origin: 8.301324px 8.533164px;
+            }
+            .percent {
                 transform-box: fill-box;
                 transform-origin: center;
             }
