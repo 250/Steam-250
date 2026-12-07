@@ -102,7 +102,7 @@
     </defs>
     <g fill="url(#gold)" class="background" clip-path="url(#seal-clip)">
         <use href="#seal"/>
-        <g class="words-rotation" opacity=".25" aria-hidden="true">
+        <g class="words-rotation" opacity=".5" aria-hidden="true">
             <rect
                 class="words words-animated"
                 x="-0.41"
