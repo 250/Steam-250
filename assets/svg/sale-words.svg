@@ -2,28 +2,42 @@
     <defs>
         <text
             id="sale-line"
-            x="-0.41"
+            x="0"
             y="3.6"
             fill="#f1bf69"
             font-family="sans-serif"
             font-size="3"
             font-weight="900"
-            textLength="17.42"
+            textLength="16.6"
             lengthAdjust="spacingAndGlyphs"
             transform="scale(1 1.2)"
         >SALESALESALESALE</text>
-        <pattern id="words-animated" width="17.42" height="3.6" patternUnits="userSpaceOnUse">
+        <pattern
+            id="words-animated"
+            x="-0.41"
+            y="-0.18"
+            width="17.42"
+            height="4.65"
+            patternUnits="userSpaceOnUse"
+        >
             <use href="#sale-line"/>
             <animateTransform
                 attributeName="patternTransform"
                 type="translate"
                 from="0 0"
-                to="0 3.6"
+                to="0 4.65"
                 dur="2s"
                 repeatCount="indefinite"
             />
         </pattern>
-        <pattern id="words-static" width="17.42" height="3.6" patternUnits="userSpaceOnUse">
+        <pattern
+            id="words-static"
+            x="-0.41"
+            y="-0.18"
+            width="17.42"
+            height="4.65"
+            patternUnits="userSpaceOnUse"
+        >
             <use href="#sale-line"/>
         </pattern>
         <style>
