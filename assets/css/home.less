@@ -427,7 +427,7 @@ main {
             radial-gradient(circle at 85% 15%, #b36f4740, transparent 45%),
             linear-gradient(135deg, #291833, #130b1d 75%);
 
-          .sale-discount {
+          .sale-discount, .sale-words {
             position: absolute;
             inset: 50% 3rem auto auto;
             z-index: 0;
@@ -438,6 +438,10 @@ main {
             opacity: .14;
             pointer-events: none;
             translate: 0 -50%;
+          }
+
+          .sale-words {
+            z-index: 1;
           }
 
           &:after {
