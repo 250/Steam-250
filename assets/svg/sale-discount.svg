@@ -71,11 +71,12 @@
             <use href="#sale-line"/>
         </pattern>
         <style>
-            .background, .percent {
+            .background, .percent, .words-rotation {
                 transform-box: fill-box;
                 transform-origin: center;
             }
             .background { animation: rotate 60s linear infinite; }
+            .words-rotation { animation: counter-rotate 60s linear infinite; }
             .percent {
                 fill: #130b1d;
                 translate: .1425px 0;
@@ -85,12 +86,15 @@
             @keyframes rotate {
                 to { transform: rotate(360deg); }
             }
+            @keyframes counter-rotate {
+                to { transform: rotate(-360deg); }
+            }
             @keyframes swing {
                 0%, 100% { transform: rotate(-10deg); }
                 50% { transform: rotate(10deg); }
             }
             @media (prefers-reduced-motion: reduce) {
-                .background, .percent { animation: none; }
+                .background, .percent, .words-rotation { animation: none; }
                 .words-animated { display: none; }
                 .words-static { display: inline; }
             }
@@ -98,7 +102,7 @@
     </defs>
     <g fill="url(#gold)" class="background" clip-path="url(#seal-clip)">
         <use href="#seal"/>
-        <g opacity=".25" aria-hidden="true">
+        <g class="words-rotation" opacity=".25" aria-hidden="true">
             <rect
                 class="words words-animated"
                 x="-0.41"
