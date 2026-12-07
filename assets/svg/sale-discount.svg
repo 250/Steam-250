@@ -4,6 +4,49 @@
             <stop stop-color="#f1bf69"/>
             <stop offset="1" stop-color="#d98c5f"/>
         </linearGradient>
+        <clipPath id="seal-clip">
+            <use class="background" href="#seal"/>
+        </clipPath>
+        <text
+            id="sale-line"
+            x="0"
+            y="3.6"
+            fill="#f1bf69"
+            font-family="sans-serif"
+            font-size="3"
+            font-weight="900"
+            textLength="16.6"
+            lengthAdjust="spacingAndGlyphs"
+            transform="scale(1 1.2)"
+        >SALESALESALESALE</text>
+        <pattern
+            id="words-animated"
+            x="-0.41"
+            y="-0.18"
+            width="17.42"
+            height="4.65"
+            patternUnits="userSpaceOnUse"
+        >
+            <use href="#sale-line"/>
+            <animateTransform
+                attributeName="patternTransform"
+                type="translate"
+                from="0 0"
+                to="0 4.65"
+                dur="2s"
+                repeatCount="indefinite"
+            />
+        </pattern>
+        <pattern
+            id="words-static"
+            x="-0.41"
+            y="-0.18"
+            width="17.42"
+            height="4.65"
+            patternUnits="userSpaceOnUse"
+        >
+            <use href="#sale-line"/>
+        </pattern>
         <style>
             .background, .percent {
                 transform-box: fill-box;
@@ -15,6 +58,7 @@
                 translate: .1425px 0;
                 animation: swing 3s ease-in-out infinite;
             }
+            .words-static { display: none; }
             @keyframes rotate {
                 to { transform: rotate(360deg); }
             }
@@ -24,11 +68,13 @@
             }
             @media (prefers-reduced-motion: reduce) {
                 .background, .percent { animation: none; }
+                .words-animated { display: none; }
+                .words-static { display: inline; }
             }
         </style>
     </defs>
     <g fill="url(#gold)">
-        <path class="background" d="
+        <path id="seal" class="background" d="
             M7.00158.497378C7.78327-.0632536 8.81933-.0632536 9.60103.497378
             L10.3898 1.06242C10.5808 1.20018 10.8088 1.27312 11.0411 1.27312
             L12.0052 1.27091C12.9836 1.26944 13.8537 1.91256 14.1685 2.87101
@@ -51,6 +97,24 @@
             L5.56148 1.27312C5.79448 1.27312 6.0225 1.20019 6.21348 1.06242
             L7.00158.497378Z
         "/>
+        <g opacity=".25" clip-path="url(#seal-clip)" aria-hidden="true">
+            <rect
+                class="words words-animated"
+                x="-0.41"
+                y="-0.18"
+                width="17.42"
+                height="17.42"
+                fill="url(#words-animated)"
+            />
+            <rect
+                class="words-static"
+                x="-0.41"
+                y="-0.18"
+                width="17.42"
+                height="17.42"
+                fill="url(#words-static)"
+            />
+        </g>
         <g class="percent">
             <path fill-rule="evenodd" d="
                 M10.8666 8.53315C9.76572 8.53315 8.87136 9.45696 8.87136 10.596
