@@ -109,6 +109,7 @@ if (storiesSection) {
             ended ? svg.documentElement.pauseAnimations() : svg.documentElement.unpauseAnimations();
         };
         saleObject?.addEventListener('load', () => syncSaleAnimation(animationEnded ?? false, true));
+        saleTab.addEventListener('click', () => syncSaleAnimation(animationEnded ?? false, true));
 
         const updateSaleCountdown = () => {
             const now = Date.now();
