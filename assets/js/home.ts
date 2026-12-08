@@ -90,6 +90,26 @@ if (storiesSection) {
             activeIndex = tabs.findIndex(tab => tab.classList.contains('active'));
         };
 
+        const saleObject = saleArticle.querySelector<HTMLObjectElement>('object.sale-discount');
+        let animationEnded: boolean | undefined;
+        const syncSaleAnimation = (ended: boolean, force = false): void => {
+            if (!saleObject || (!force && animationEnded === ended)) {
+                return;
+            }
+            animationEnded = ended;
+
+            const svg = saleObject.contentDocument as SVGDocument | null;
+            if (!svg || typeof svg.documentElement.pauseAnimations !== 'function' ||
+                typeof svg.documentElement.unpauseAnimations !== 'function') {
+                return;
+            }
+            for (const animation of svg.getAnimations()) {
+                ended ? animation.pause() : animation.play();
+            }
+            ended ? svg.documentElement.pauseAnimations() : svg.documentElement.unpauseAnimations();
+        };
+        saleObject?.addEventListener('load', () => syncSaleAnimation(animationEnded ?? false, true));
+
         const updateSaleCountdown = () => {
             const now = Date.now();
             const started = now >= start;
@@ -104,6 +124,7 @@ if (storiesSection) {
                 (Math.floor(remaining / 3600) % 24).toString().padStart(2, '0')
             }h`;
             const ended = started && !active;
+            syncSaleAnimation(ended);
             countdownLabel.textContent = ended ? 'Ended' : active ? 'Ends In' : 'Starts In';
             for (const label of labels) {
                 label.textContent = ended ? 'Sale Ended' : active ? 'Active Sale' : 'Upcoming Sale';
