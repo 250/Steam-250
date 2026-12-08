@@ -22,6 +22,7 @@ const storiesSection = document.querySelector<HTMLElement>('section.stories');
 if (storiesSection) {
     const tabs = [...storiesSection.querySelectorAll<HTMLAnchorElement>('aside > a')];
     const articles = [...storiesSection.querySelectorAll<HTMLElement>('article')];
+    let activeIndex = 0;
 
     // Scroll only the tab strip, never the page, when a story rotates or the viewport resizes.
     const scrollTabIntoView = (tab: HTMLAnchorElement) => {
@@ -70,6 +71,24 @@ if (storiesSection) {
         ];
         let interval: number | undefined;
         let frame: number | undefined;
+        let previousPosition: boolean | undefined;
+
+        const positionSaleStory = (active: boolean): void => {
+            const tabList = saleTab.parentElement!;
+            const articleList = saleArticle.parentElement!;
+
+            if (active) {
+                tabList.prepend(saleTab);
+                articleList.insertBefore(saleArticle, articleList.children[1] ?? null);
+            } else {
+                tabList.append(saleTab);
+                articleList.insertBefore(saleArticle, articleList.querySelector('.progress'));
+            }
+
+            tabs.splice(0, tabs.length, ...storiesSection.querySelectorAll<HTMLAnchorElement>('aside > a'));
+            articles.splice(0, articles.length, ...storiesSection.querySelectorAll<HTMLElement>('article'));
+            activeIndex = tabs.findIndex(tab => tab.classList.contains('active'));
+        };
 
         const updateSaleCountdown = () => {
             const now = Date.now();
@@ -93,6 +112,10 @@ if (storiesSection) {
             activeDot.hidden = !active;
             countdown.classList.toggle('urgent', urgent);
             countdown.classList.toggle('upcoming', !started);
+            if (previousPosition !== active) {
+                previousPosition = active;
+                positionSaleStory(active);
+            }
 
             segments[0][1] = Math.floor(remaining / 86400);
             segments[1][1] = Math.floor(remaining / 3600) % 24;
@@ -158,7 +181,7 @@ if (storiesSection) {
     const storiesBox = storiesSection.querySelector<HTMLElement>(':scope > div');
     if (progress && storiesBox && tabs.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let enabled = true;
-        let activeIndex = tabs.findIndex(tab => tab.classList.contains('active'));
+        activeIndex = tabs.findIndex(tab => tab.classList.contains('active'));
 
         const pause = () => {
             if (enabled) {
