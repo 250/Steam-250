@@ -424,25 +424,20 @@ main {
           justify-content: center;
 
           background:
-            radial-gradient(circle at 85% 15%, #b36f4740, transparent 45%),
+            radial-gradient(circle at 85% 15%, #b36f4770, transparent 45%),
             linear-gradient(135deg, #291833, #130b1d 75%);
 
           .sale-discount {
             position: absolute;
             inset: 50% 3rem auto auto;
-            z-index: 0;
+            z-index: 1;
             width: min(24rem, 60%);
             height: auto;
             aspect-ratio: 1;
 
-            opacity: .14;
+            opacity: .45;
             pointer-events: none;
             translate: 0 -50%;
-          }
-
-          .sale-discount {
-            z-index: 1;
-            opacity: .4;
           }
 
           &:after {
