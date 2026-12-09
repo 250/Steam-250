@@ -113,8 +113,9 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
             return $stories;
         }
 
-        $start = new \DateTimeImmutable($sale['start']);
-        $end = new \DateTimeImmutable($sale['end']);
+        $timezone = new \DateTimeZone('America/Los_Angeles');
+        $start = (new \DateTimeImmutable($sale['start']))->setTimezone($timezone);
+        $end = (new \DateTimeImmutable($sale['end']))->setTimezone($timezone);
         $nowTimestamp = $now->getTimestamp();
         $startTimestamp = $start->getTimestamp();
 
@@ -153,15 +154,14 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
             $highlight === null ? count($units) : array_search($highlight, array_keys($units), true),
         );
 
-        $timezone = new \DateTimeZone('America/Los_Angeles');
         $saleStory = [
             'label' => $active ? 'Active Sale' : 'Upcoming Sale',
             'headline' => $sale['name'],
             'summary' => 'The official Steam seasonal sale brings discounts across the store.',
             'sale' => [
                 'active' => $active,
-                'start' => $start->setTimezone($timezone),
-                'end' => $end->setTimezone($timezone),
+                'start' => $start,
+                'end' => $end,
                 'countdown' => [
                     'days' => $days,
                     'hours' => $hours,
