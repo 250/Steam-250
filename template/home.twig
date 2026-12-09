@@ -64,10 +64,10 @@
                             <span {{ story.sale is defined ? 'data-sale-label' }}>{{ story.label }}</span>
                         </span>
                         {% if story.sale is defined %}
-                            <span class="sale-tab-heading">
+                            <div class="sale-tab-heading">
                                 <h4>{{ story.headline }}</h4>
                                 <strong data-sale-compact>{{ story.sale.countdown.compact }}</strong>
-                            </span>
+                            </div>
                         {% else %}
                             <h4>{{ story.headline }}</h4>
                         {% endif %}

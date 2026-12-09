@@ -110,6 +110,9 @@ if (storiesSection) {
         };
         saleObject?.addEventListener('load', () => syncSaleAnimation(animationEnded ?? false, true));
         saleTab.addEventListener('click', () => syncSaleAnimation(animationEnded ?? false, true));
+        matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+            requestAnimationFrame(() => syncSaleAnimation(animationEnded ?? false, true));
+        });
 
         const updateSaleCountdown = () => {
             const now = Date.now();
@@ -169,7 +172,7 @@ if (storiesSection) {
                 cancelAnimationFrame(frame);
                 frame = undefined;
             }
-            if (document.hidden) {
+            if (document.hidden || Date.now() >= end) {
                 return;
             }
 
