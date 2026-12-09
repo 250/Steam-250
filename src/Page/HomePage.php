@@ -35,6 +35,8 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
 
     private int $rankingCount;
 
+    private const UPCOMING_SALE_WINDOW_SECONDS = 14 * 24 * 60 * 60;
+
     private const APP_MEDIA_MAP = [
         TrendRanking::class => 'library_hero',
         GameOfTheDayRanking::class => 'library_hero',
@@ -90,6 +92,7 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
         $stories = Queries::fetchStories($this->database);
         $hashes = $this->fetchAppMedia('library_hero', $stories, 'Stories');
         array_walk($stories, static fn (&$story) => $story['media_hash'] = $hashes['app_media'][$story['app_id']]);
+        $stories = self::addSaleStory($stories, Queries::fetchSale($this->database));
 
         return parent::export() + compact('rankings', 'stories') +
             [
@@ -98,6 +101,76 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
                 'total_days' => new \DateTimeImmutable('Nov 25 2017')->diff(new \DateTime())->days,
             ]
         ;
+    }
+
+    private static function addSaleStory(array $stories, ?array $sale): array
+    {
+        if ($sale === null) {
+            return $stories;
+        }
+
+        $timezone = new \DateTimeZone('America/Los_Angeles');
+        $start = new \DateTimeImmutable($sale['start'])->setTimezone($timezone);
+        $end = new \DateTimeImmutable($sale['end'])->setTimezone($timezone);
+        $now = new \DateTimeImmutable();
+        $nowTimestamp = $now->getTimestamp();
+        $startTimestamp = $start->getTimestamp();
+
+        if ($startTimestamp <= $nowTimestamp && $nowTimestamp < $end->getTimestamp()) {
+            $active = true;
+        } elseif (
+            $startTimestamp > $nowTimestamp
+            && $startTimestamp <= $nowTimestamp + self::UPCOMING_SALE_WINDOW_SECONDS
+        ) {
+            $active = false;
+        } else {
+            return $stories;
+        }
+
+        $remainingMilliseconds = max(
+            0,
+            ($active ? $end : $start)->getTimestamp() * 1000 - (int)$now->format('Uv'),
+        );
+        $remaining = intdiv($remainingMilliseconds, 1000);
+        $units = [
+            'days' => intdiv($remaining, 24 * 60 * 60),
+            'hours' => intdiv($remaining, 60 * 60) % 24,
+            'minutes' => intdiv($remaining, 60) % 60,
+            'seconds' => $remaining % 60,
+            'milliseconds' => $remainingMilliseconds % 1000,
+        ];
+        $highlight = array_find_key($units, static fn (int $value): bool => $value > 0);
+        $leadingZeros = array_slice(
+            $units,
+            0,
+            $highlight === null ? count($units) : array_search($highlight, array_keys($units), true),
+        );
+
+        $saleStory = [
+            'label' => $active ? 'Active Sale' : 'Upcoming Sale',
+            'headline' => $sale['name'],
+            'sale' => [
+                'active' => $active,
+                'start' => $start,
+                'end' => $end,
+                'countdown' => $units + [
+                     'milliseconds_visible' => $remainingMilliseconds > 0
+                        && $remainingMilliseconds <= 24 * 60 * 60 * 1000,
+                    'highlight' => $highlight,
+                    'leading_zeros' => $leadingZeros,
+                    'urgent' => $remainingMilliseconds > 0 && $remainingMilliseconds <= 6 * 60 * 60 * 1000,
+                    'compact' => sprintf('%dd %02dh', $units['days'], $units['hours']),
+                ],
+            ],
+        ];
+
+        if ($active) {
+            array_unshift($stories, $saleStory);
+        } else {
+            $stories[] = $saleStory;
+        }
+
+        return $stories;
     }
 
     private function applyKeystoneTag(array $apps): array

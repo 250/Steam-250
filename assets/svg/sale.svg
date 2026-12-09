@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.41 -0.18 17.42 17.42">
+    <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#f1bf69"/>
+            <stop offset="1" stop-color="#d98c5f"/>
+        </linearGradient>
+        <path id="seal" d="
+            M7.00158.497378C7.78327-.0632536 8.81933-.0632536 9.60103.497378
+            L10.3898 1.06242C10.5808 1.20018 10.8088 1.27312 11.0411 1.27312
+            L12.0052 1.27091C12.9836 1.26944 13.8537 1.91256 14.1685 2.87101
+            L14.4293 3.66589C14.5084 3.90605 14.6602 4.1138 14.8626 4.25819
+            L15.5352 4.73705C16.3789 5.33672 16.7317 6.44471 16.3989 7.44506
+            L16.1644 8.15008C16.0818 8.39834 16.0818 8.66798 16.1644 8.91624
+            L16.3989 9.62126C16.7317 10.6217 16.3789 11.7297 15.5352 12.3293
+            L14.8626 12.8081C14.6602 12.9525 14.5084 13.1603 14.4293 13.4004
+            L14.1685 14.1953C13.8536 15.1537 12.9835 15.7969 12.0052 15.7954
+            L11.0411 15.7932C10.8088 15.7932 10.5808 15.8661 10.3898 16.0039
+            L9.60103 16.5689C8.81933 17.1296 7.78327 17.1296 7.00158 16.5689
+            L6.21348 16.0039C6.0225 15.8661 5.79448 15.7932 5.56148 15.7932
+            L4.5981 15.7954C3.61973 15.7969 2.74893 15.1538 2.4348 14.1953
+            L2.17329 13.4004C2.09419 13.1603 1.94313 12.9525 1.74076 12.8081
+            L1.06738 12.3293C.223699 11.7296-.129024 10.6216.203742 9.62126
+            L.438186 8.91624C.521556 8.66798.521556 8.39834.438186 8.15008
+            L.203742 7.44506C-.129024 6.44463.223695 5.33659 1.06738 4.73705
+            L1.74076 4.25819C1.94313 4.1138 2.09419 3.90605 2.17329 3.66589
+            L2.4348 2.87101C2.74905 1.91258 3.61981 1.26944 4.5981 1.27091
+            L5.56148 1.27312C5.79448 1.27312 6.0225 1.20019 6.21348 1.06242
+            L7.00158.497378Z
+        "/>
+        <clipPath id="seal-clip">
+            <use href="#seal"/>
+        </clipPath>
+        <text
+            id="sale-line"
+            x="0"
+            y="3.6"
+            fill="#f2c983"
+            font-family="sans-serif"
+            font-size="3"
+            font-weight="900"
+            textLength="16.6"
+            lengthAdjust="spacingAndGlyphs"
+            transform="scale(1 1.2)"
+        >SALESALESALESALE</text>
+        <pattern
+            id="words-animated"
+            x="-0.41"
+            y="-0.18"
+            width="17.42"
+            height="4.65"
+            patternUnits="userSpaceOnUse"
+        >
+            <use href="#sale-line"/>
+            <animateTransform
+                attributeName="patternTransform"
+                type="translate"
+                from="0 0"
+                to="0 -4.65"
+                dur="2s"
+                repeatCount="indefinite"
+            />
+        </pattern>
+        <pattern
+            id="words-static"
+            x="-0.41"
+            y="-0.18"
+            width="17.42"
+            height="4.65"
+            patternUnits="userSpaceOnUse"
+        >
+            <use href="#sale-line"/>
+        </pattern>
+        <style>
+            .background, .words-rotation {
+                transform-box: view-box;
+                transform-origin: 8.301324px 8.533164px;
+            }
+            .percent {
+                transform-box: fill-box;
+                transform-origin: center;
+            }
+            .background { animation: rotate 60s linear infinite; }
+            .words-rotation { animation: counter-rotate 60s linear infinite; }
+            .percent {
+                fill: #130b1d;
+                translate: .1425px 0;
+                animation: swing 3s ease-in-out infinite;
+            }
+            .words-static { display: none; }
+            @keyframes rotate {
+                to { transform: rotate(360deg); }
+            }
+            @keyframes counter-rotate {
+                to { transform: rotate(-360deg); }
+            }
+            @keyframes swing {
+                0%, 100% { transform: rotate(-10deg); }
+                50% { transform: rotate(10deg); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .background, .percent, .words-rotation { animation: none; }
+                .words-animated { display: none; }
+                .words-static { display: inline; }
+            }
+        </style>
+    </defs>
+    <g fill="url(#gold)" class="background" clip-path="url(#seal-clip)">
+        <use href="#seal"/>
+        <g class="words-rotation" opacity=".4" aria-hidden="true">
+            <rect
+                class="words words-animated"
+                x="-0.41"
+                y="-0.18"
+                width="17.42"
+                height="17.42"
+                fill="url(#words-animated)"
+            />
+            <rect
+                class="words-static"
+                x="-0.41"
+                y="-0.18"
+                width="17.42"
+                height="17.42"
+                fill="url(#words-static)"
+            />
+        </g>
+    </g>
+    <g class="percent">
+        <path fill-rule="evenodd" d="
+            M10.8666 8.53315C9.76572 8.53315 8.87136 9.45696 8.87136 10.596
+            C8.87136 11.735 9.76563 12.6588 10.8666 12.6588
+            C11.9677 12.6588 12.8619 11.735 12.8619 10.596
+            C12.8619 9.45696 11.9677 8.53315 10.8666 8.53315Z
+            M5.45103 4.40767C4.3501 4.40767 3.45574 5.33148 3.45574 6.47051
+            C3.45574 7.60954 4.35001 8.53334 5.45103 8.53334
+            C6.55205 8.53334 7.44631 7.60954 7.44631 6.47051
+            C7.44631 5.33148 6.55205 4.40767 5.45103 4.40767Z
+            M9.66013 4.92116L5.95486 11.5566
+            C5.79739 11.838 5.89145 12.199 6.16364 12.3611
+            C6.43656 12.5239 6.78499 12.4274 6.94247 12.1452
+            L10.6477 5.50978C10.8052 5.22836 10.7119 4.86739 10.439 4.70531
+            C10.1668 4.5425 9.81762 4.63901 9.66013 4.92116Z
+
+            M10.8664 9.71197C11.3381 9.71197 11.7215 10.1076 11.7215 10.596
+            C11.7215 11.0844 11.3381 11.48 10.8664 11.48
+            C10.3947 11.48 10.0113 11.0844 10.0113 10.596
+            C10.0113 10.1076 10.3947 9.71197 10.8664 9.71197Z
+            M5.45079 5.58649C5.92321 5.58649 6.30587 5.9821 6.30587 6.47052
+            C6.30587 6.95894 5.92321 7.35455 5.45079 7.35455
+            C4.97907 7.35455 4.5957 6.95894 4.5957 6.47052
+            C4.5957 5.9821 4.97907 5.58649 5.45079 5.58649Z
+        "/>
+    </g>
+</svg>

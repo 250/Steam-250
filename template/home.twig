@@ -23,6 +23,16 @@
     {% endif %}
 {% endmacro %}
 
+{% macro sale_digit(unit, value, digits, countdown) %}
+<strong
+    data-sale-{{ unit }}
+    class="{{ countdown.leading_zeros[unit] is defined ? 'sale-leading-zero' }}
+        {{ countdown.highlight == unit ? 'sale-highlight' }}"
+>
+    {{ ('%0' ~ digits ~ 'd')|format(value) }}
+</strong>
+{% endmacro %}
+
 {% block fullwidth %}
 <main>
     <section class="stories">
@@ -41,22 +51,142 @@
             <div>
                 <aside>
                     {% for story in stories %}
-                    <a href="#" {{ loop.first ? 'class="active"' }}>
-                        <span class="stories-tab-label">{{ story.label }}</span>
-                        <h4>{{ story.headline }}</h4>
+                    <a href="#" {{ loop.first ? 'class="active"' }} {{ story.sale is defined ? 'data-sale-tab' }}>
+                        <span class="stories-tab-label">
+                            {% if story.sale is defined %}
+                                <i
+                                    class="sale-active-dot"
+                                    data-sale-active-dot
+                                    aria-hidden="true"
+                                    {{ not story.sale.active ? 'hidden' }}
+                                ></i>
+                            {% endif %}
+                            <span {{ story.sale is defined ? 'data-sale-label' }}>{{ story.label }}</span>
+                        </span>
+                        {% if story.sale is defined %}
+                            <div class="sale-tab-heading">
+                                <h4>{{ story.headline }}</h4>
+                                <strong data-sale-compact>{{ story.sale.countdown.compact }}</strong>
+                            </div>
+                        {% else %}
+                            <h4>{{ story.headline }}</h4>
+                        {% endif %}
                     </a>
                     {% endfor %}
                 </aside>
+
+                {% set tz = 'America/Los_Angeles' %}
                 {% for story in stories %}
-                <article {{ not loop.first ? 'hidden' }}>
-                    {{ _self.img(story.app_id, story.media_hash) }}
-                    <span class="label">{{ story.label }}</span>
-                    <h3>{{ story.headline }}</h3>
-                    <p>{{ story.summary }}</p>
-                    <div>
-                        <a href="{{ club250 }}/go/story/{{ story.slug }}" class="button pri">Read Story</a>
-                        <a href="{{ club250 }}/app/{{ story.app_id }}" class="button 2nd">View Game</a>
-                    </div>
+                <article
+                    {% if story.sale is defined %}
+                        class="sale"
+                        data-sale-start="{{ story.sale.start|date('c', tz) }}"
+                        data-sale-end="{{ story.sale.end|date('c', tz) }}"
+                    {% endif %}
+                    {{ not loop.first ? 'hidden' }}
+                >
+                    {% if story.sale is defined %}
+                        <object class="sale-discount" type="image/svg+xml" data="/svg/sale.svg" aria-hidden="true"
+                        ></object>
+                        <span class="label" data-sale-label>{{ story.label }}</span>
+                        <h3>{{ story.headline }}</h3>
+                        <p data-sale-summary-upcoming {{ story.sale.active ? 'hidden' }}>
+                            Get your wishlist ready for {{ story.headline }}, one of Steam's four store-wide seasonal
+                            sales each year. Explore Steam 250's rankings to find your next favourite before the
+                            discounts arrive.
+                        </p>
+                        <p data-sale-summary-active {{ not story.sale.active ? 'hidden' }}>
+                            {{ story.headline }} is under way, bringing discounts across the store in one of Steam's
+                            four seasonal sales each year. Browse Steam 250's rankings to find your next favourite
+                            for less.
+                        </p>
+                        <p class="sale-dates">
+                            <time datetime="{{ story.sale.start|date('c', tz) }}">
+                                {{ story.sale.start|date('j F Y', tz) }}
+                            </time>
+                            <span aria-hidden="true">–</span>
+                            <time datetime="{{ story.sale.end|date('c', tz) }}">
+                                {{ story.sale.end|date('j F Y', tz) }}
+                            </time>
+                        </p>
+                        <div
+                            class="sale-countdown{{
+                                story.sale.countdown.urgent ? ' urgent'
+                            }}{{ not story.sale.active ? ' upcoming' }}"
+                            role="timer"
+                        >
+                            <span class="sale-countdown-title" data-sale-countdown-label>
+                                {{ story.sale.active ? 'Ends In' : 'Starts In' }}
+                            </span>
+                            <div class="sale-countdown-values">
+                                <span>
+                                    {{ _self.sale_digit('days', story.sale.countdown.days, 1, story.sale.countdown) }}
+                                    <small>Days</small>
+                                </span>
+                                <i aria-hidden="true">:</i>
+                                <span>
+                                    {{ _self.sale_digit(
+                                        'hours',
+                                        story.sale.countdown.hours,
+                                        2,
+                                        story.sale.countdown
+                                    ) }}
+                                    <small>Hrs</small>
+                                </span>
+                                <i aria-hidden="true">:</i>
+                                <span>
+                                    {{ _self.sale_digit(
+                                        'minutes',
+                                        story.sale.countdown.minutes,
+                                        2,
+                                        story.sale.countdown
+                                    ) }}
+                                    <small>Mins</small>
+                                </span>
+                                <i aria-hidden="true">:</i>
+                                <span>
+                                    {{ _self.sale_digit('seconds', story.sale.countdown.seconds, 2, story.sale.countdown
+                                    ) }}
+                                    <small>Secs</small>
+                                </span>
+                                <i
+                                    data-sale-milliseconds-separator
+                                    aria-hidden="true"
+                                    {{ not story.sale.countdown.milliseconds_visible ? 'hidden' }}
+                                >:</i>
+                                <span
+                                    data-sale-milliseconds-unit
+                                    {{ not story.sale.countdown.milliseconds_visible ? 'hidden' }}
+                                >
+                                    {{ _self.sale_digit(
+                                        'milliseconds',
+                                        story.sale.countdown.milliseconds,
+                                        3,
+                                        story.sale.countdown
+                                    ) }}
+                                    <small>Msec</small>
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <a
+                                href="/discounts{{ ext }}"
+                                class="button pri sale-cta"
+                                {{ not story.sale.active ? 'hidden' }}
+                            >
+                                Browse discounted games
+                            </a>
+                        </div>
+                    {% else %}
+                        {{ _self.img(story.app_id, story.media_hash) }}
+                        <span class="label">{{ story.label }}</span>
+                        <h3>{{ story.headline }}</h3>
+                        <p>{{ story.summary }}</p>
+                        <div>
+                            <a href="{{ club250 }}/go/story/{{ story.slug }}" class="button pri">Read Story</a>
+                            <a href="{{ club250 }}/app/{{ story.app_id }}" class="button 2nd">View Game</a>
+                        </div>
+                    {% endif %}
                 </article>
                 {% endfor %}
                 {% if stories|length > 1 %}

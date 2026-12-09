@@ -191,6 +191,15 @@ final class Queries
         ")->fetchAllAssociative();
     }
 
+    public static function fetchSale(Connection $database): ?array
+    {
+        if (!$database->createSchemaManager()->tablesExist(['c250_sale'])) {
+            return null;
+        }
+
+        return $database->fetchAssociative('SELECT name, start, end FROM c250_sale LIMIT 1') ?: null;
+    }
+
     public static function countGames(Connection $database): int
     {
         return +$database->fetchOne("SELECT count(*) FROM app WHERE type = 'game'");
