@@ -8,6 +8,7 @@ export default class {
     private footer!: HTMLElement;
     private page!: Element;
     private player?: shaka.Player;
+    private activeVideoLink?: HTMLElement;
 
     constructor() {
         if (this.initDom() !== false) {
@@ -94,37 +95,73 @@ export default class {
         }
     }
 
-    initVideoLinks(links = document.querySelectorAll<HTMLElement>('[data-video]')) {
+    initVideoLinks(links = document.querySelectorAll<HTMLElement>('[data-video], [data-video-url]')) {
         links.forEach(
-            a => a.addEventListener('click', e => {
+            a => a.addEventListener('click', async e => {
                 const target = e.target instanceof Element ? e.target : null;
 
                 if (a instanceof HTMLAnchorElement) {
-                    // When data-video is on an <a> (home page, rankings, etc.),
+                    // When a video link is on an <a> (home page, rankings, etc.),
                     // only intercept clicks on image elements — text clicks navigate.
                     if (!target?.closest('figure, img')) return;
                 } else {
-                    // When data-video is on a non-link container (app_banner),
+                    // When a video link is on a non-link container (app_banner),
                     // ignore clicks bubbling from nested links.
                     if (target?.closest('a')) return;
                 }
 
-                this.loadThumbs(
-                    ('href' in a ? <string>a.href : location.pathname).match(/\/app\/(\d+)/)![1],
-                    a.getAttribute('data-video')!.split(','),
-                    a.getAttribute('data-hx')!.split(','),
-                );
-
-                this.header.innerHTML = a.getAttribute('data-title')!;
-                if ('href' in a) this.header.innerHTML = `<a href="${a.href}">${this.header.innerHTML}</a>`;
-
-                // Start playing first video with simulated click.
-                this.footer.firstChild!.dispatchEvent(new Event('click'));
-
                 e.stopPropagation();
                 e.preventDefault();
+                this.activeVideoLink = a;
+                if (a.hasAttribute('data-video-loading')) return;
+
+                a.setAttribute('data-video-loading', '');
+                try {
+                    const videos = await this.fetchVideos(a);
+                    if (!videos || a !== this.activeVideoLink) return;
+
+                    this.loadThumbs(
+                        ('href' in a ? <string>a.href : location.pathname).match(/\/app\/(\d+)/)![1],
+                        ...videos,
+                    );
+
+                    this.header.innerHTML = a.getAttribute('data-title')!;
+                    if ('href' in a) this.header.innerHTML = `<a href="${a.href}">${this.header.innerHTML}</a>`;
+
+                    // Start playing first video with simulated click.
+                    this.footer.firstChild!.dispatchEvent(new Event('click'));
+                } catch (error) {
+                    console.error('Failed to load video data.', error);
+                } finally {
+                    a.removeAttribute('data-video-loading');
+                }
             })
         );
+    }
+
+    private async fetchVideos(a: HTMLElement): Promise<[string[], string[]] | null> {
+        if (!a.dataset.videoUrl) {
+            return [a.getAttribute('data-video')!.split(','), a.getAttribute('data-hx')!.split(',')];
+        }
+
+        const response = await fetch(a.dataset.videoUrl);
+        if (response.status === 401) {
+            a.dispatchEvent(new CustomEvent('video-data-unauthorized', {bubbles: true}));
+
+            return null;
+        }
+        if (!response.ok) throw new Error(`Video data request failed with HTTP ${response.status}.`);
+
+        const data: [string, string][] = await response.json();
+        if (!data.length) return null;
+
+        const videoIds = data.map(video => video[0]);
+        const videoHashes = data.map(video => video[1]);
+        a.dataset.video = videoIds.join();
+        a.dataset.hx = videoHashes.join();
+        delete a.dataset.videoUrl;
+
+        return [videoIds, videoHashes];
     }
 
     initKeyboard() {
