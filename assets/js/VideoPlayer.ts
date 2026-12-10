@@ -95,7 +95,7 @@ export default class {
         }
     }
 
-    initVideoLinks(links = document.querySelectorAll<HTMLElement>('[data-video], [data-video-url]')) {
+    initVideoLinks(links = document.querySelectorAll<HTMLElement>('[data-video]')) {
         links.forEach(
             a => a.addEventListener('click', async e => {
                 const target = e.target instanceof Element ? e.target : null;
@@ -115,16 +115,13 @@ export default class {
                 this.activeVideoLink = a;
                 if (a.hasAttribute('data-video-loading')) return;
 
+                const appId = ('href' in a ? <string>a.href : location.pathname).match(/\/app\/(\d+)/)![1];
                 a.setAttribute('data-video-loading', '');
                 try {
-                    const videos = await this.fetchVideos(a);
+                    const videos = await this.fetchVideos(a, appId);
                     if (!videos || a !== this.activeVideoLink) return;
 
-                    this.loadThumbs(
-                        ('href' in a ? <string>a.href : location.pathname).match(/\/app\/(\d+)/)![1],
-                        ...videos,
-                    );
-
+                    this.loadThumbs(appId, ...videos);
                     this.header.innerHTML = a.getAttribute('data-title')!;
                     if ('href' in a) this.header.innerHTML = `<a href="${a.href}">${this.header.innerHTML}</a>`;
 
@@ -139,12 +136,13 @@ export default class {
         );
     }
 
-    private async fetchVideos(a: HTMLElement): Promise<[string[], string[]] | null> {
-        if (!a.dataset.videoUrl) {
-            return [a.getAttribute('data-video')!.split(','), a.getAttribute('data-hx')!.split(',')];
+    private async fetchVideos(a: HTMLElement, appId: string): Promise<[string[], string[]] | null> {
+        const embeddedIds = a.getAttribute('data-video');
+        if (embeddedIds) {
+            return [embeddedIds.split(','), a.getAttribute('data-hx')!.split(',')];
         }
 
-        const response = await fetch(a.dataset.videoUrl);
+        const response = await fetch(`/api/app/${appId}/videos`);
         if (response.status === 401) {
             a.dispatchEvent(new CustomEvent('video-data-unauthorized', {bubbles: true}));
 
@@ -159,7 +157,6 @@ export default class {
         const videoHashes = data.map(video => video[1]);
         a.dataset.video = videoIds.join();
         a.dataset.hx = videoHashes.join();
-        delete a.dataset.videoUrl;
 
         return [videoIds, videoHashes];
     }

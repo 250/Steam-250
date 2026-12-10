@@ -735,7 +735,7 @@ div.warning {
 
         background: #181720 no-repeat center/contain;
 
-        &:not([data-video]):not([data-video-url]) {
+        &:not([data-video]) {
           cursor: not-allowed;
         }
       }
@@ -901,13 +901,13 @@ div.warning {
       }
     }
 
-    a:is([data-video], [data-video-url]) {
+    a[data-video] {
       position: relative;
       overflow: hidden;
     }
 
-    a:is([data-video], [data-video-url]):hover:after,
-    >.title > a:is([data-video], [data-video-url]):hover ~ .title a:is([data-video], [data-video-url]):after {
+    a[data-video]:hover:after,
+    >.title > a[data-video]:hover ~ .title a[data-video]:after {
       .film-overlay(.5s; #181720);
     }
   }
