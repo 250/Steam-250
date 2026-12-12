@@ -236,6 +236,7 @@ class S250 {
     }
 
     initTracker() {
+        if (location.hostname !== 'steam250.com' && location.hostname !== 'club.steam250.com') return;
         process.env.NOTRACK === '' || posthog.init('phc_Rjmhrs656s6Say2ICy0A5xFi0HHGD38KTXxh1XI4ntD',
             {
                 api_host: '//p.steam250.com',

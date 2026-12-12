@@ -7,11 +7,13 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
     {% block meta %}{% endblock %}
 
+    {% if CI %}
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
         new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
         j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-PJ9P8B3');</script>
+    {% endif %}
 
     {# Google ads #}
     <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
@@ -35,7 +37,9 @@
     <meta property="og:description" content="Helping you find good games on Steam: impartial games rankings compiled from Steam gamer reviews.">
 
 <body>
+{% if CI %}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJ9P8B3" height="0" width="0"
 style="display:none;visibility:hidden"></iframe></noscript>
+{% endif %}
 
 {{ block('body') }}
