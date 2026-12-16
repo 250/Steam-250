@@ -424,6 +424,7 @@ main {
           justify-content: center;
 
           background:
+            url('/img/sales/Steam Winter Sale 2026.webp') center/cover no-repeat,
             radial-gradient(circle at 85% 15%, #b36f4770, transparent 45%),
             linear-gradient(135deg, #291833, #130b1d 75%);
 
@@ -435,14 +436,14 @@ main {
             height: auto;
             aspect-ratio: 1;
 
-            opacity: .5;
+            opacity: .75;
             pointer-events: none;
             translate: 0 -50%;
           }
 
           &:after {
             opacity: 1;
-            background: linear-gradient(90deg, #130b1d80, transparent 75%);
+            background: linear-gradient(90deg, #130b1df2, #130b1dcc 35%, #130b1d40 65%, transparent 85%);
           }
 
           .sale-dates {
@@ -1862,6 +1863,10 @@ main {
           min-height: 26rem;
           padding: 1.5rem;
           box-sizing: border-box;
+
+          &.sale:after {
+            background: linear-gradient(90deg, #130b1de6, #130b1d99);
+          }
 
           &.sale .sale-countdown {
             align-items: stretch;
