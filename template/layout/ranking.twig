@@ -78,13 +78,13 @@
                     </div>
                     {# Tag and labels. #}
                     <div>
-                        {% if app.goty_date %}
+                        {% if app.goty_date|default(null) %}
                             <a class="goty" href="{{ club250 }}/goty#{{ app.goty_date|date('Y') }}"
                                 title="GotY {{ app.goty_date|date('Y') }}">
                                 <img src="{{ club250_static }}/img/gotx.webp" alt="Steam 250 Game of the Year">
                             </a>
                         {% endif %}
-                        {% if app.gotm_date %}
+                        {% if app.gotm_date|default(null) %}
                             <a class="gotm" href="{{ club250 }}/gotm#{{ app.gotm_date|date('Ym') }}"
                                 title="GotM {{ app.gotm_date|date('F Y') }}">
                                 <img src="{{ club250_static }}/img/gotx.webp" alt="Steam 250 Game of the Month">
