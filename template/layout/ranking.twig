@@ -146,7 +146,7 @@
                         </span>
                         {% if app.discount > 0 %}
                             <span>${{ (app.price / 100)|number_format(2) }}</span>
-                            <span class="discount-label">-{{ app.discount }}%</span>
+                            <span>-{{ app.discount }}%</span>
                         {% endif %}
                     {% endif %}
                 </div>
