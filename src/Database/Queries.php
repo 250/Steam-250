@@ -77,9 +77,10 @@ final class Queries
         }
 
         $query = $database->createQueryBuilder()
-            ->select('rank.*, app.*, t250.rank as rank_250')
+            ->select('rank.*, app.*, t250.rank as rank_250, awards.gotm_date, awards.goty_date')
             ->from($sourceTable, 'rank')
             ->join('rank', 'app', 'app', 'app.id = rank.app_id')
+            ->leftJoin('rank', 'c250_awards', 'awards', 'awards.app_id = rank.app_id')
             ->leftJoin('rank', 'rank', 't250', 't250.list_id = "top250" AND rank.app_id = t250.app_id')
             ->orderBy('rank')
             ->setMaxResults($limit ?? $ranking->getLimit())
