@@ -24,6 +24,7 @@
 <div class="2col-layout">
     <main>
         <h2>{{ block('heading') }}</h2>
+        {% block sale_banner %}{% endblock %}
         {% block main %}{% endblock %}
 
         {% if games is defined %}

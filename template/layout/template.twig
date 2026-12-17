@@ -1,4 +1,5 @@
 {% extends 'layout/skeleton.twig' %}
+{% import 'macro/sale.twig' as sale_ui %}
 
 {% set earliest_year = constant('ScriptFUSION\\Steam250\\SiteGenerator\\Ranking\\Impl\\AnnualRanking::EARLIEST_YEAR') %}
 
@@ -96,9 +97,16 @@
                         </div>
                     </div>
 
-                <li>Deals
+                <li {{ sale ? sale_ui.attributes(sale, 'menu') }}>Deals
                     <div>
                         <div>
+                            {% if sale %}
+                                <div class="sale-menu">
+                                    <strong class="sale-menu-name">{{ sale.name }}</strong>
+                                    {{ sale_ui.compact(sale) }}
+                                    {{ sale_ui.period(sale) }}
+                                </div>
+                            {% endif %}
                             <a href="/discounts{{ ext }}" class="discount">Top 250 Discounts</a>
                             <a href="/price/free{{ ext }}" class="free">Free Games</a>
                         </div>

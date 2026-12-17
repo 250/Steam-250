@@ -1,4 +1,4 @@
-{% extends 'layout/ranking.twig' %}
+{% extends 'layout/deals.twig' %}
 
 {% block title %}Top 250 best Steam Games {{ ranking.windowTitle }}{% endblock %}
 {% block heading %}{{ ranking.title }}{% endblock %}
@@ -9,5 +9,3 @@
         If a game is on sale, its discount price will be used instead.
     </p>
 {% endblock %}
-
-{% block context_nav %}{% include 'nav/context/deals.twig' %}{% endblock %}

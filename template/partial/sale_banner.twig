@@ -1,0 +1,12 @@
+{% import 'macro/sale.twig' as sale_ui %}
+
+{% if sale %}
+<section class="sale-banner sale-art" {{ sale_ui.attributes(sale, 'banner') }}>
+    <div class="sale-banner-details">
+        <span class="label" data-sale-label>{{ sale.active ? 'Active Sale' : 'Upcoming Sale' }}</span>
+        <h3>{{ sale.name }}</h3>
+        {{ sale_ui.period(sale) }}
+    </div>
+    {{ sale_ui.countdown(sale, false) }}
+</section>
+{% endif %}
