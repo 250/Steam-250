@@ -28,9 +28,17 @@ class S250 {
         this.initStatusLights();
 
         // User stuff.
-        this.initLogInOut();
-        User.syncLoginUi();
-        S250.tryRemoveAds();
+        if (S250.isClub250()) {
+            // Let Club 250 reconcile its identity before personalizing the shared navigation.
+            addEventListener('DOMContentLoaded', () => {
+                User.syncLoginUi();
+                S250.tryRemoveAds();
+            });
+        } else {
+            this.initLogInOut();
+            User.syncLoginUi();
+            S250.tryRemoveAds();
+        }
 
         // Hash stuff.
         this.scrollToCurrentHash();
@@ -66,16 +74,23 @@ class S250 {
 
         // Club 250 logout signal.
         if (location.hash === '#!') {
+            localStorage.removeItem('login');
             User.syncLogout();
             history.replaceState(null, '', location.pathname + location.search);
-            console.debug('Club 250 logout signal received.');
-        }
-
-        // Trigger login sync on post-back.
-        if (localStorage.getItem('login') === 'sync') {
+        } else if (localStorage.getItem('login') === 'sync') {
             localStorage.removeItem('login');
             User.syncLogin();
+        } else {
+            User.checkLegacyLogin();
         }
+
+        // Tabs left open during logout and pages restored from the back/forward cache keep their old header.
+        addEventListener('storage', event => {
+            if (event.key === 'user') User.syncLoginUi();
+        });
+        addEventListener('pageshow', event => {
+            if (event.persisted) User.syncLoginUi();
+        });
     }
 
     /**

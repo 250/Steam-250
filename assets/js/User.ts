@@ -4,22 +4,51 @@ interface RankingColumnsMessage {
 }
 
 export default class User {
+    private static expiryTimer?: number;
+    private static tier = 0;
+    private static readonly originalLinks = new Map<HTMLAnchorElement, string>();
+
     static isLoggedIn() {
         return localStorage.hasOwnProperty('user') // S250.
             || localStorage.hasOwnProperty('whoami') // C250.
         ;
     }
 
+    static checkLegacyLogin() {
+        // Look up pre-existing logins once. During an outage don't retry on every page.
+        const user = this.fetchUser();
+        if (!user || user.expires || user.retryAfter > Date.now()) return;
+
+        localStorage.setItem('user', JSON.stringify({...user, retryAfter: Date.now() + 60 * 60 * 1000}));
+        this.syncLogin();
+    }
+
     static async syncLogin() {
-        const response = await fetch(`${process.env.CLUB_250_BASE_URL}/api/whoami`, {credentials: 'include'});
-        const body = await response.text();
+        const previous = localStorage.getItem('user');
+        let response: Response, body: string;
+        try {
+            response = await fetch(`${process.env.CLUB_250_BASE_URL}/api/whoami`, {credentials: 'include'});
+            body = await response.text();
+        } catch (error) {
+            return console.error('Login sync failed:', error);
+        }
+
+        // A different tab may have signed in or out while the request was in flight.
+        if (localStorage.getItem('user') !== previous) return;
+
+        if (response.status === 403 && body === '1') {
+            this.syncLogout();
+            this.syncLoginUi();
+
+            return;
+        }
 
         if (!response.ok) {
             return console.error('Login sync failed:', response.status, response.statusText, body);
         }
 
-        const [userId, identity, noads, tier] = body.split("\0", 4);
-        let avatar = identity.match(/^(?:\d+\/[\da-z]{40}\..{3}|[\da-z]{40})/)?.[0];
+        const [userId, identity, noads, tier, expires] = body.split("\0", 5);
+        const avatar = identity.match(/^(?:\d+\/[\da-z]{40}\..{3}|[\da-z]{40})/)?.[0];
 
         localStorage.setItem('user', JSON.stringify({
             id: userId,
@@ -27,6 +56,7 @@ export default class User {
             name: avatar ? identity.substring(avatar.length) : 'ERROR',
             noads: noads === '1',
             tier: +tier,
+            expires: +expires,
         }));
 
         this.postClub250Message('login synced');
@@ -98,51 +128,55 @@ export default class User {
     }
 
     static syncLoginUi() {
-        if (this.isLoggedIn()) {
-            this.rewriteLinks();
-            this.hideObsoleteTiers();
-        }
-
-        if (S250.isClub250()) return;
-
         const userBar = document.querySelector('#header > :last-child');
         if (!userBar) return;
 
-        const classes = userBar.classList;
-        classes.remove('lin', 'lout');
-        classes.add(this.isLoggedIn() ? 'lin' : 'lout');
+        let user = this.fetchUser();
+        if (!S250.isClub250()) {
+            clearTimeout(this.expiryTimer);
+            if (user?.expires) {
+                const remaining = user.expires * 1000 - Date.now();
+                if (remaining <= 0) {
+                    this.syncLogout();
+                    user = undefined;
+                } else {
+                    // A full session exceeds the signed 32-bit timeout limit. Recheck storage when the timer fires.
+                    this.expiryTimer = window.setTimeout(() => this.syncLoginUi(), Math.min(remaining, 2147483647));
+                }
+            }
 
-        if (this.isLoggedIn()) {
-            this.updateUserBar();
+            userBar.classList.toggle('lin', !!user);
+            userBar.classList.toggle('lout', !user);
+            if (user) this.updateUserBar();
         }
+
+        this.updateNavigation(user?.tier ?? 0);
     }
 
-    static hideObsoleteTiers() {
-        const user = this.fetchUser();
+    private static updateNavigation(tier: number) {
+        if (tier === this.tier) return;
 
-        if (user.tier) {
-            document.querySelectorAll('nav .micro.tier' + (S250.isClub250() ? '' : ', #body .micro.tier'))
-                .forEach(e => {
-                    const tier = +[...e.classList].filter(s => /^t\d$/.test(s))[0].substring(1);
-
-                    user.tier >= tier && e.remove();
-                })
-            ;
+        if (!tier) {
+            this.originalLinks.forEach((href, link) => link.href = href);
+            this.originalLinks.clear();
+        } else if (!this.tier) {
+            this.rewriteTagLinks();
+            this.rewriteRankingLinks();
         }
-    }
 
-    static rewriteLinks() {
-        const user = this.fetchUser();
+        this.tier = tier;
+        document.querySelectorAll<HTMLElement>('nav .micro.tier' + (S250.isClub250() ? '' : ', #body .micro.tier'))
+            .forEach(e => {
+                const required = +[...e.classList].find(s => /^t\d$/.test(s))!.substring(1);
 
-        if (!user.tier) return;
-
-        this.rewriteTagLinks();
-        this.rewriteRankingLinks();
+                e.style.display = tier >= required ? 'none' : '';
+            });
     }
 
     private static rewriteTagLinks() {
         document.querySelectorAll<HTMLAnchorElement>('a[data-id]').forEach(a => {
             if (new RegExp('^https://[^/]+/tag/').test(a.href)) {
+                this.originalLinks.set(a, a.href);
                 a.href = `${process.env.CLUB_250_BASE_URL}/tag/${a.dataset.id}`;
             }
         });
@@ -153,6 +187,7 @@ export default class User {
             const match = new RegExp('^https://[^/]+/(top250|hidden_gems)\\b').exec(a.href);
 
             if (match) {
+                this.originalLinks.set(a, a.href);
                 a.href = `${process.env.CLUB_250_BASE_URL}/ranking/${match[1] === 'top250' ? '250' : 'gems'}${a.hash}`;
             }
         });
@@ -166,6 +201,7 @@ export default class User {
         const a = document.querySelector<HTMLAnchorElement>('#header .user-avatar');
         if (!a) return;
         a.href = `${process.env.CLUB_250_BASE_URL}/me`;
+        a.replaceChildren();
 
         const src = user.avatar.includes('/')
             ? `${IMAGE_BASE_URL}/items/${user.avatar}`
