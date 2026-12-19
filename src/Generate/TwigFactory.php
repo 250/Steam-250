@@ -49,6 +49,7 @@ final class TwigFactory
         $twig->addGlobal('club250_static', $_ENV['CLUB_250_STATIC_BASE_URL']);
         $twig->addGlobal('patreon', 'https://www.patreon.com/steam250');
         $twig->addGlobal('discord', 'https://discord.steam250.com');
+        $twig->addGlobal('youtube', 'https://www.youtube.com/@steam250');
 
         return $twig;
     }
