@@ -115,7 +115,7 @@
                             </div>
                         </div>
                         {% if sale %}
-                            <footer class="sale-menu">
+                            <footer class="sale-menu" data-sale-active-only {{ not sale.active ? 'hidden' }}>
                                 <div class="sale-menu-name">{{ sale.name }}</div>
                                 {{ sale_ui.countdown(sale, true) }}
                             </footer>

@@ -1,13 +1,18 @@
 {% import 'macro/sale.twig' as sale_ui %}
 
 {% if sale %}
-<section class="sale-banner sale-art" {{ sale_ui.attributes(sale, 'banner') }}>
+<section
+    class="sale-banner sale-art"
+    data-sale-active-only
+    {{ not sale.active ? 'hidden' }}
+    {{ sale_ui.attributes(sale, 'banner') }}
+>
     <div class="sale-banner-details">
         <span class="sale-banner-icon" aria-hidden="true"></span>
         <div>
             <div class="sale-banner-heading">
                 <h3>{{ sale.name }}</h3>
-                <span class="label" data-sale-label="Live Now">{{ sale.active ? 'Live Now' : 'Upcoming Sale' }}</span>
+                <span class="label" data-sale-label="Live Now">Live Now</span>
             </div>
             {{ sale_ui.period(sale) }}
         </div>

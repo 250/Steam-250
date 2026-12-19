@@ -11,6 +11,7 @@ export default class SaleCountdown {
     private readonly countdownLabels: HTMLElement[];
     private readonly labels: HTMLElement[];
     private readonly countdowns: HTMLElement[];
+    private readonly activeOnly: HTMLElement[];
     private readonly millisecondsUnits: HTMLElement[];
     private readonly millisecondsSeparators: HTMLElement[];
     private readonly segments: [elements: HTMLElement[], value: number, digits: number][];
@@ -29,6 +30,11 @@ export default class SaleCountdown {
         this.countdowns = [...root.querySelectorAll<HTMLElement>('.sale-countdown')];
         this.millisecondsUnits = [...root.querySelectorAll<HTMLElement>('[data-sale-milliseconds-unit]')];
         this.millisecondsSeparators = [...root.querySelectorAll<HTMLElement>('[data-sale-milliseconds-separator]')];
+        this.activeOnly = [...root.querySelectorAll<HTMLElement>('[data-sale-active-only]')];
+        if (root.hasAttribute('data-sale-active-only')) {
+            this.activeOnly.push(root);
+        }
+
         this.segments = [
             [[...root.querySelectorAll<HTMLElement>('[data-sale-days]')], 0, 1],
             [[...root.querySelectorAll<HTMLElement>('[data-sale-hours]')], 0, 2],
@@ -70,6 +76,9 @@ export default class SaleCountdown {
         const countdownLabel = ended ? 'Ended' : active ? 'Ends In' : 'Starts In';
         const saleLabel = ended ? 'Sale Ended' : active ? 'Active Sale' : 'Upcoming Sale';
 
+        for (const element of this.activeOnly) {
+            element.hidden = !active;
+        }
         for (const element of this.compact) {
             element.textContent = compact;
         }
