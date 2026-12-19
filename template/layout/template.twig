@@ -103,8 +103,7 @@
                             {% if sale %}
                                 <div class="sale-menu">
                                     <strong class="sale-menu-name">{{ sale.name }}</strong>
-                                    {{ sale_ui.compact(sale) }}
-                                    {{ sale_ui.period(sale) }}
+                                    {{ sale_ui.countdown(sale, true) }}
                                 </div>
                             {% endif %}
                             <a href="/discounts{{ ext }}" class="discount">Top 250 Discounts</a>

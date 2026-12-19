@@ -16,13 +16,6 @@ data-sale-end="{{ sale.end|date('c', 'America/Los_Angeles') }}"
 </p>
 {% endmacro %}
 
-{% macro compact(sale) %}
-<span class="sale-compact">
-    <span data-sale-countdown-label>{{ sale.active ? 'Ends In' : 'Starts In' }}</span>
-    <strong data-sale-compact>{{ sale.countdown.compact }}</strong>
-</span>
-{% endmacro %}
-
 {% macro digit(unit, value, digits, countdown) %}
 <strong
     data-sale-{{ unit }}
@@ -35,7 +28,9 @@ data-sale-end="{{ sale.end|date('c', 'America/Los_Angeles') }}"
 
 {% macro countdown(sale, compact = false) %}
 <div
-    class="sale-countdown{{ sale.countdown.urgent ? ' urgent' }}{{ not sale.active ? ' upcoming' }}"
+    class="sale-countdown{{ compact ? ' sale-countdown-inline' }}{{
+        sale.countdown.urgent ? ' urgent'
+    }}{{ not sale.active ? ' upcoming' }}"
     role="timer"
 >
     <span class="sale-countdown-title" data-sale-countdown-label>
