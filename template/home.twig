@@ -1,5 +1,6 @@
 {% extends 'layout/template.twig' %}
 {% import 'macro/steam.twig' as steam %}
+{% import 'macro/sale.twig' as sale_ui %}
 
 {% block title %}Rankings overview{% endblock %}
 
@@ -23,19 +24,9 @@
     {% endif %}
 {% endmacro %}
 
-{% macro sale_digit(unit, value, digits, countdown) %}
-<strong
-    data-sale-{{ unit }}
-    class="{{ countdown.leading_zeros[unit] is defined ? 'sale-leading-zero' }}
-        {{ countdown.highlight == unit ? 'sale-highlight' }}"
->
-    {{ ('%0' ~ digits ~ 'd')|format(value) }}
-</strong>
-{% endmacro %}
-
 {% block fullwidth %}
 <main>
-    <section class="stories">
+    <section class="stories" {{ sale ? sale_ui.attributes(sale, 'story') }}>
         <header>
             <h2><a href="{{ club250 }}/stories">Top Stories</a></h2>
             <p>Latest news and recognitions from Steam 250</p>
@@ -75,13 +66,10 @@
                     {% endfor %}
                 </aside>
 
-                {% set tz = 'America/Los_Angeles' %}
                 {% for story in stories %}
                 <article
                     {% if story.sale is defined %}
-                        class="sale"
-                        data-sale-start="{{ story.sale.start|date('c', tz) }}"
-                        data-sale-end="{{ story.sale.end|date('c', tz) }}"
+                        class="sale sale-art"
                     {% endif %}
                     {{ not loop.first ? 'hidden' }}
                 >
@@ -100,74 +88,8 @@
                             four seasonal sales each year. Browse Steam 250's rankings to find your next favourite
                             for less.
                         </p>
-                        <p class="sale-dates">
-                            <time datetime="{{ story.sale.start|date('c', tz) }}">
-                                {{ story.sale.start|date('j F Y', tz) }}
-                            </time>
-                            <span aria-hidden="true">–</span>
-                            <time datetime="{{ story.sale.end|date('c', tz) }}">
-                                {{ story.sale.end|date('j F Y', tz) }}
-                            </time>
-                        </p>
-                        <div
-                            class="sale-countdown{{
-                                story.sale.countdown.urgent ? ' urgent'
-                            }}{{ not story.sale.active ? ' upcoming' }}"
-                            role="timer"
-                        >
-                            <span class="sale-countdown-title" data-sale-countdown-label>
-                                {{ story.sale.active ? 'Ends In' : 'Starts In' }}
-                            </span>
-                            <div class="sale-countdown-values">
-                                <span>
-                                    {{ _self.sale_digit('days', story.sale.countdown.days, 1, story.sale.countdown) }}
-                                    <small>Days</small>
-                                </span>
-                                <i aria-hidden="true">:</i>
-                                <span>
-                                    {{ _self.sale_digit(
-                                        'hours',
-                                        story.sale.countdown.hours,
-                                        2,
-                                        story.sale.countdown
-                                    ) }}
-                                    <small>Hrs</small>
-                                </span>
-                                <i aria-hidden="true">:</i>
-                                <span>
-                                    {{ _self.sale_digit(
-                                        'minutes',
-                                        story.sale.countdown.minutes,
-                                        2,
-                                        story.sale.countdown
-                                    ) }}
-                                    <small>Mins</small>
-                                </span>
-                                <i aria-hidden="true">:</i>
-                                <span>
-                                    {{ _self.sale_digit('seconds', story.sale.countdown.seconds, 2, story.sale.countdown
-                                    ) }}
-                                    <small>Secs</small>
-                                </span>
-                                <i
-                                    data-sale-milliseconds-separator
-                                    aria-hidden="true"
-                                    {{ not story.sale.countdown.milliseconds_visible ? 'hidden' }}
-                                >:</i>
-                                <span
-                                    data-sale-milliseconds-unit
-                                    {{ not story.sale.countdown.milliseconds_visible ? 'hidden' }}
-                                >
-                                    {{ _self.sale_digit(
-                                        'milliseconds',
-                                        story.sale.countdown.milliseconds,
-                                        3,
-                                        story.sale.countdown
-                                    ) }}
-                                    <small>Msec</small>
-                                </span>
-                            </div>
-                        </div>
+                        {{ sale_ui.period(story.sale) }}
+                        {{ sale_ui.countdown(story.sale) }}
                         <div>
                             <a
                                 href="/discounts{{ ext }}"

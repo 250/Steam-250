@@ -1,0 +1,340 @@
+@import "func/icons";
+
+.sale-art {
+  background:
+    url('/img/sales/Steam Winter Sale 2026.webp') center/cover no-repeat,
+    radial-gradient(circle at 85% 15%, #b36f4770, transparent 45%),
+    linear-gradient(135deg, #291833, #130b1d 75%);
+}
+
+.sale-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .5rem;
+  margin: -.5rem 0 1rem;
+
+  color: #d3beeb99;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sale-countdown {
+  display: flex;
+  align-self: flex-start;
+  align-items: center;
+  flex-direction: row;
+  gap: 1.25rem;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.5rem;
+
+  background: #3a3145cc;
+  border: 1px solid #f1bf6926;
+  border-radius: 6px;
+  backdrop-filter: blur(.5rem);
+
+  .sale-countdown-title {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: .5rem;
+    padding-block: 1ex;
+    padding-right: 1.25rem;
+
+    color: #f1bf69;
+    border-right: 1px solid #f1bf6926;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+
+    &:before {
+      content: '';
+      width: 1rem;
+      aspect-ratio: 1;
+
+      background: currentColor;
+      #icons.timer();
+    }
+  }
+
+  .sale-countdown-values {
+    display: flex;
+    align-items: flex-start;
+    flex: 0 0 auto;
+    gap: .625rem;
+    min-width: 0;
+
+    font-variant-numeric: tabular-nums;
+
+    >span {
+      display: flex;
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: .25rem;
+
+      text-align: center;
+    }
+
+    strong {
+      color: #fff;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      line-height: 2rem;
+    }
+
+    strong.sale-leading-zero {
+      opacity: .25;
+    }
+
+    strong.sale-highlight {
+      color: #f1bf69;
+    }
+
+    small {
+      color: #d3beeb99;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    >i {
+      color: #f1bf6966;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    @keyframes sale-digit-blink {
+      0%, 49% {
+        --sale-digit-opacity: 1;
+      }
+      50%, 100% {
+        --sale-digit-opacity: .25;
+      }
+    }
+  }
+
+  &.urgent .sale-countdown-values {
+    animation: sale-digit-blink 1s steps(1, end) infinite;
+
+    strong:not(.sale-leading-zero) {
+      opacity: var(--sale-digit-opacity, 1);
+    }
+  }
+
+  &.urgent .sale-countdown-values strong.sale-highlight {
+    color: #f87171;
+  }
+
+  &.upcoming.urgent .sale-countdown-values strong.sale-highlight {
+    color: #e976d6;
+  }
+}
+
+.sale-countdown-inline {
+  gap: .75rem;
+  margin: 0;
+
+  .sale-countdown-title {
+    padding: 0;
+
+    color: #d3beeb;
+    border: 0;
+
+    &:before {
+      content: none;
+    }
+  }
+
+  .sale-countdown-values {
+    align-items: center;
+    gap: .375rem;
+
+    font-family: ui-monospace, monospace;
+
+    >span {
+      flex-direction: row;
+      align-items: baseline;
+      gap: .125rem;
+    }
+
+    strong {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.25rem;
+    }
+
+    small {
+      color: #d1c5b4cc;
+      font-size: 10px;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    >i {
+      color: #e9c176cc;
+      font-size: 14px;
+    }
+  }
+}
+
+.sale-menu {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .75rem;
+  margin-top: .75rem;
+
+  border-top: .0625rem solid #251e2e;
+  white-space: nowrap;
+
+  .sale-menu-name {
+    color: #ebddf7;
+    font-size: 14px;
+  }
+
+  .sale-countdown {
+    align-self: auto;
+    flex-shrink: 0;
+    padding: 0;
+
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  .sale-countdown-title, .sale-countdown-values >i {
+    display: none;
+  }
+}
+
+.sale-banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 1.25rem;
+  margin: 0 0 1.5rem;
+  overflow: hidden;
+
+  background-position: center 32%;
+  border: .0625rem solid #3a3145;
+  border-radius: 4px;
+  box-shadow: 0 .625rem .9375rem -.1875rem #0005;
+
+  &:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(90deg, #120b1cf2, #120b1ccc, #120b1cf2);
+  }
+
+  >* {
+    position: relative;
+  }
+
+  .sale-banner-details {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: .875rem;
+    min-width: 0;
+  }
+
+  .sale-banner-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+
+    color: #afc7f9;
+    background: #afc7f926;
+    border: .0625rem solid #afc7f94d;
+    border-radius: 6px;
+
+    &:before {
+      content: '';
+      width: 1.25rem;
+      aspect-ratio: 1;
+
+      background: currentColor;
+      mask: url('/svg/snowflake.svg') center/contain no-repeat;
+    }
+  }
+
+  .sale-banner-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  h3 {
+    margin: 0;
+
+    color: #ebddf7;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.5;
+    letter-spacing: -.025em;
+  }
+
+  .label {
+    padding: .125rem .375rem;
+
+    color: #afc7f9;
+    background: #afc7f933;
+    border: .0625rem solid #afc7f94d;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .sale-dates {
+    margin: 0;
+
+    color: #d1c5b4d9;
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1rem;
+  }
+
+  .sale-countdown {
+    align-self: auto;
+    flex-shrink: 0;
+    padding: .5rem .875rem;
+
+    background: #120b1cd9;
+    border-color: #3a3145;
+    backdrop-filter: blur(.25rem);
+  }
+
+  @media (max-width: 40rem) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .sale-countdown {
+      align-self: flex-start;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-countdown-values {
+    animation: none !important;
+  }
+}

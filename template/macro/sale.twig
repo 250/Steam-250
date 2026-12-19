@@ -1,0 +1,75 @@
+{% macro attributes(sale, mode) %}
+data-sale-countdown="{{ mode }}"
+data-sale-start="{{ sale.start|date('c', 'America/Los_Angeles') }}"
+data-sale-end="{{ sale.end|date('c', 'America/Los_Angeles') }}"
+{% endmacro %}
+
+{% macro period(sale) %}
+<p class="sale-dates">
+    <time datetime="{{ sale.start|date('c', 'America/Los_Angeles') }}">
+        {{ sale.start|date('j F Y', 'America/Los_Angeles') }}
+    </time>
+    <span aria-hidden="true">–</span>
+    <time datetime="{{ sale.end|date('c', 'America/Los_Angeles') }}">
+        {{ sale.end|date('j F Y', 'America/Los_Angeles') }}
+    </time>
+</p>
+{% endmacro %}
+
+{% macro digit(unit, value, digits, countdown) %}
+<strong
+    data-sale-{{ unit }}
+    class="{{ countdown.leading_zeros[unit] is defined ? 'sale-leading-zero' }}
+        {{ countdown.highlight == unit ? 'sale-highlight' }}"
+>
+    {{ ('%0' ~ digits ~ 'd')|format(value) }}
+</strong>
+{% endmacro %}
+
+{% macro countdown(sale, compact = false) %}
+<div
+    class="sale-countdown{{ compact ? ' sale-countdown-inline' }}{{
+        sale.countdown.urgent ? ' urgent'
+    }}{{ not sale.active ? ' upcoming' }}"
+    role="timer"
+>
+    <span class="sale-countdown-title" data-sale-countdown-label>
+        {{ sale.active ? 'Ends In' : 'Starts In' }}
+    </span>
+    <div class="sale-countdown-values">
+        <span>
+            {{ _self.digit('days', sale.countdown.days, 1, sale.countdown) }}
+            <small>{{ compact ? 'd' : 'Days' }}</small>
+        </span>
+        <i aria-hidden="true">:</i>
+        <span>
+            {{ _self.digit('hours', sale.countdown.hours, 2, sale.countdown) }}
+            <small>{{ compact ? 'h' : 'Hrs' }}</small>
+        </span>
+        <i aria-hidden="true">:</i>
+        <span>
+            {{ _self.digit('minutes', sale.countdown.minutes, 2, sale.countdown) }}
+            <small>{{ compact ? 'm' : 'Mins' }}</small>
+        </span>
+        <i aria-hidden="true">:</i>
+        <span>
+            {{ _self.digit('seconds', sale.countdown.seconds, 2, sale.countdown) }}
+            <small>{{ compact ? 's' : 'Secs' }}</small>
+        </span>
+        {% if not compact %}
+            <i
+                data-sale-milliseconds-separator
+                aria-hidden="true"
+                {{ not sale.countdown.milliseconds_visible ? 'hidden' }}
+            >:</i>
+            <span
+                data-sale-milliseconds-unit
+                {{ not sale.countdown.milliseconds_visible ? 'hidden' }}
+            >
+                {{ _self.digit('milliseconds', sale.countdown.milliseconds, 3, sale.countdown) }}
+                <small>Msec</small>
+            </span>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}

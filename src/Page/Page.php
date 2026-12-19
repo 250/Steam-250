@@ -5,6 +5,7 @@ namespace ScriptFUSION\Steam250\SiteGenerator\Page;
 
 use Doctrine\DBAL\Connection;
 use ScriptFUSION\Steam250\SiteGenerator\Database\Queries;
+use ScriptFUSION\Steam250\SiteGenerator\Sale\Sale;
 
 abstract class Page
 {
@@ -22,8 +23,9 @@ abstract class Page
     {
         $tags = Queries::fetchPopularTags($this->database);
         $tagCount = Queries::countTags($this->database);
+        $sale = Sale::fromRow(Queries::fetchSale($this->database));
 
-        return compact('tags', 'tagCount') + ['CI' => $_SERVER['CI'] ?? false];
+        return compact('tags', 'tagCount', 'sale') + ['CI' => $_SERVER['CI'] ?? false];
     }
 
     public function getId(): string

@@ -5,6 +5,7 @@ import chroma from 'chroma-js';
 import posthog from 'posthog-js';
 import VideoPlayer from './VideoPlayer';
 import LogoSparkler from './LogoSparkler';
+import SaleCountdown from './SaleCountdown';
 
 type S250_static = typeof S250;
 
@@ -26,6 +27,7 @@ class S250 {
         S250.initChevrons();
         this.initContextNav();
         this.initStatusLights();
+        this.initSaleCountdowns();
 
         // User stuff.
         this.initLogInOut();
@@ -47,6 +49,14 @@ class S250 {
         S250.initRankingHoverItems();
         S250.player = new VideoPlayer();
         LogoSparkler.init(document.getElementById('header') ?? document);
+    }
+
+    initSaleCountdowns() {
+        for (const element of document.querySelectorAll<HTMLElement>(
+            '[data-sale-countdown="menu"], [data-sale-countdown="banner"]',
+        )) {
+            new SaleCountdown(element);
+        }
     }
 
     initLogInOut() {
