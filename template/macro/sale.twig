@@ -33,7 +33,7 @@ data-sale-end="{{ sale.end|date('c', 'America/Los_Angeles') }}"
 </strong>
 {% endmacro %}
 
-{% macro countdown(sale, show_milliseconds = true) %}
+{% macro countdown(sale, compact = false) %}
 <div
     class="sale-countdown{{ sale.countdown.urgent ? ' urgent' }}{{ not sale.active ? ' upcoming' }}"
     role="timer"
@@ -44,24 +44,24 @@ data-sale-end="{{ sale.end|date('c', 'America/Los_Angeles') }}"
     <div class="sale-countdown-values">
         <span>
             {{ _self.digit('days', sale.countdown.days, 1, sale.countdown) }}
-            <small>Days</small>
+            <small>{{ compact ? 'd' : 'Days' }}</small>
         </span>
         <i aria-hidden="true">:</i>
         <span>
             {{ _self.digit('hours', sale.countdown.hours, 2, sale.countdown) }}
-            <small>Hrs</small>
+            <small>{{ compact ? 'h' : 'Hrs' }}</small>
         </span>
         <i aria-hidden="true">:</i>
         <span>
             {{ _self.digit('minutes', sale.countdown.minutes, 2, sale.countdown) }}
-            <small>Mins</small>
+            <small>{{ compact ? 'm' : 'Mins' }}</small>
         </span>
         <i aria-hidden="true">:</i>
         <span>
             {{ _self.digit('seconds', sale.countdown.seconds, 2, sale.countdown) }}
-            <small>Secs</small>
+            <small>{{ compact ? 's' : 'Secs' }}</small>
         </span>
-        {% if show_milliseconds %}
+        {% if not compact %}
             <i
                 data-sale-milliseconds-separator
                 aria-hidden="true"

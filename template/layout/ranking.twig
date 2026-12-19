@@ -23,8 +23,8 @@
 {% block fullwidth %}
 <div class="2col-layout">
     <main>
-        <h2>{{ block('heading') }}</h2>
         {% block sale_banner %}{% endblock %}
+        <h2>{{ block('heading') }}</h2>
         {% block main %}{% endblock %}
 
         {% if games is defined %}

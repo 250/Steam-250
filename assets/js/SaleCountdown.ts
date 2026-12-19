@@ -77,7 +77,7 @@ export default class SaleCountdown {
             element.textContent = countdownLabel;
         }
         for (const element of this.labels) {
-            element.textContent = saleLabel;
+            element.textContent = active && element.dataset.saleLabel ? element.dataset.saleLabel : saleLabel;
         }
         for (const countdown of this.countdowns) {
             countdown.classList.toggle('urgent', urgent);

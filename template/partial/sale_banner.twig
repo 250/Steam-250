@@ -3,10 +3,15 @@
 {% if sale %}
 <section class="sale-banner sale-art" {{ sale_ui.attributes(sale, 'banner') }}>
     <div class="sale-banner-details">
-        <span class="label" data-sale-label>{{ sale.active ? 'Active Sale' : 'Upcoming Sale' }}</span>
-        <h3>{{ sale.name }}</h3>
-        {{ sale_ui.period(sale) }}
+        <span class="sale-banner-icon" aria-hidden="true"></span>
+        <div>
+            <div class="sale-banner-heading">
+                <h3>{{ sale.name }}</h3>
+                <span class="label" data-sale-label="Live Now">{{ sale.active ? 'Live Now' : 'Upcoming Sale' }}</span>
+            </div>
+            {{ sale_ui.period(sale) }}
+        </div>
     </div>
-    {{ sale_ui.countdown(sale, false) }}
+    {{ sale_ui.countdown(sale, true) }}
 </section>
 {% endif %}

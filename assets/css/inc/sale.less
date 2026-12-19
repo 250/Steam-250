@@ -181,21 +181,22 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  margin: 1rem 0;
+  gap: .75rem;
+  padding: .75rem 1.25rem;
+  margin: 0 0 1.5rem;
   overflow: hidden;
 
-  border: .0625rem solid #f1bf6926;
-  border-radius: 6px;
+  background-position: center 32%;
+  border: .0625rem solid #3a3145;
+  border-radius: 4px;
+  box-shadow: 0 .625rem .9375rem -.1875rem #0005;
 
   &:before {
     content: '';
     position: absolute;
     inset: 0;
 
-    background: linear-gradient(90deg, #130b1df2, #130b1dcc 35%, #130b1d40 65%, transparent 85%);
-    pointer-events: none;
+    background: linear-gradient(90deg, #120b1cf2, #120b1ccc, #120b1cf2);
   }
 
   >* {
@@ -203,32 +204,138 @@
   }
 
   .sale-banner-details {
-    flex: 1 1 12rem;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: .875rem;
     min-width: 0;
   }
 
-  .label {
-    color: #f1bf69;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+  .sale-banner-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+
+    color: #afc7f9;
+    background: #afc7f926;
+    border: .0625rem solid #afc7f94d;
+    border-radius: 6px;
+
+    &:before {
+      content: '';
+      width: 1.25rem;
+      aspect-ratio: 1;
+
+      background: currentColor;
+      mask: url('/svg/snowflake.svg') center/contain no-repeat;
+    }
+  }
+
+  .sale-banner-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
   }
 
   h3 {
-    margin: .25rem 0;
+    margin: 0;
 
-    color: #fff;
-    font-size: 20px;
-    line-height: 1.2;
+    color: #ebddf7;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.5;
+    letter-spacing: -.025em;
+  }
+
+  .label {
+    padding: .125rem .375rem;
+
+    color: #afc7f9;
+    background: #afc7f933;
+    border: .0625rem solid #afc7f94d;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .1em;
+    line-height: 1.5;
+    text-transform: uppercase;
   }
 
   .sale-dates {
-    margin: 0;
+    margin: .125rem 0 0;
+
+    color: #d1c5b4d9;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1rem;
   }
 
   .sale-countdown {
+    align-self: auto;
+    flex-shrink: 0;
+    gap: .75rem;
+    padding: .5rem .875rem;
     margin: 0;
+
+    background: #120b1cd9;
+    border-color: #3a3145;
+    backdrop-filter: blur(.25rem);
+
+    .sale-countdown-title {
+      padding: 0;
+
+      color: #d3beeb;
+      border: 0;
+
+      &:before {
+        content: none;
+      }
+    }
+
+    .sale-countdown-values {
+      align-items: center;
+      gap: .375rem;
+
+      font-family: ui-monospace, monospace;
+
+      >span {
+        flex-direction: row;
+        align-items: baseline;
+        gap: .125rem;
+      }
+
+      strong {
+        color: #e9c176;
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1.25rem;
+      }
+
+      small {
+        color: #d1c5b4cc;
+        font-size: 10px;
+        letter-spacing: normal;
+        text-transform: none;
+      }
+
+      >i {
+        color: #e9c176cc;
+        font-size: 14px;
+      }
+    }
+  }
+
+  @media (max-width: 40rem) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .sale-countdown {
+      align-self: flex-start;
+    }
   }
 }
 
