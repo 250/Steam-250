@@ -100,12 +100,6 @@
                 <li {{ sale ? sale_ui.attributes(sale, 'menu') }}>Deals
                     <div>
                         <div>
-                            {% if sale %}
-                                <div class="sale-menu">
-                                    <strong class="sale-menu-name">{{ sale.name }}</strong>
-                                    {{ sale_ui.countdown(sale, true) }}
-                                </div>
-                            {% endif %}
                             <a href="/discounts{{ ext }}" class="discount">Top 250 Discounts</a>
                             <a href="/price/free{{ ext }}" class="free">Free Games</a>
                         </div>
@@ -120,6 +114,12 @@
                                 <a href="/price/over20{{ ext }}" class="price">Over $20</a>
                             </div>
                         </div>
+                        {% if sale %}
+                            <footer class="sale-menu">
+                                <div class="sale-menu-name">{{ sale.name }}</div>
+                                {{ sale_ui.countdown(sale, true) }}
+                            </footer>
+                        {% endif %}
                     </div>
 
                 <li>Dates
