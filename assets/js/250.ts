@@ -38,7 +38,6 @@ class S250 {
             });
         } else {
             this.initLogInOut();
-            User.syncLoginUi();
             S250.tryRemoveAds();
         }
 
@@ -87,11 +86,13 @@ class S250 {
             localStorage.removeItem('login');
             User.syncLogout();
             history.replaceState(null, '', location.pathname + location.search);
-        } else if (localStorage.getItem('login') === 'sync') {
+        }
+
+        // Discard expired state before login sync snapshots the remembered user.
+        User.syncLoginUi();
+        if (localStorage.getItem('login') === 'sync') {
             localStorage.removeItem('login');
             User.syncLogin();
-        } else {
-            User.checkLegacyLogin();
         }
 
         // Tabs left open during logout and pages restored from the back/forward cache keep their old header.

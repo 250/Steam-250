@@ -14,15 +14,6 @@ export default class User {
         ;
     }
 
-    static checkLegacyLogin() {
-        // Look up pre-existing logins once. During an outage don't retry on every page.
-        const user = this.fetchUser();
-        if (!user || user.expires || user.retryAfter > Date.now()) return;
-
-        localStorage.setItem('user', JSON.stringify({...user, retryAfter: Date.now() + 60 * 60 * 1000}));
-        this.syncLogin();
-    }
-
     static async syncLogin() {
         const previous = localStorage.getItem('user');
         let response: Response, body: string;
@@ -134,14 +125,14 @@ export default class User {
         let user = this.fetchUser();
         if (!S250.isClub250()) {
             clearTimeout(this.expiryTimer);
-            if (user?.expires) {
-                const remaining = user.expires * 1000 - Date.now();
-                if (remaining <= 0) {
-                    this.syncLogout();
-                    user = undefined;
-                } else {
+            if (user) {
+                const remaining = (user.expires ?? 0) * 1000 - Date.now();
+                if (remaining > 0) {
                     // A full session exceeds the signed 32-bit timeout limit. Recheck storage when the timer fires.
                     this.expiryTimer = window.setTimeout(() => this.syncLoginUi(), Math.min(remaining, 2147483647));
+                } else {
+                    this.syncLogout();
+                    user = undefined;
                 }
             }
 
