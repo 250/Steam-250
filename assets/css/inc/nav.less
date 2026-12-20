@@ -328,6 +328,10 @@
             width: 1.1em;
             margin-left: -.1em;
           }
+          &.oracle:before {
+            width: 1.1em;
+            margin-left: -.1em;
+          }
 
           &.discord:before {
             width: 1.2em;
@@ -626,6 +630,16 @@
               display: flex;
               align-items: end;
               gap: .5ch;
+
+              &.awards {
+                gap: 1.2ch;
+
+                >div {
+                  display: flex;
+                  align-items: end;
+                  gap: .5ch;
+                }
+              }
             }
           }
         }
@@ -805,6 +819,9 @@ nav {
   }
   .goty:before {
     #icons.goty();
+  }
+  .oracle:before {
+    #icons.oracle();
   }
   .myrank:before {
     #icons.myrank();
