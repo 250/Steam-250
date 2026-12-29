@@ -309,7 +309,7 @@
                 <span>{{ game.name }} <span>{{ game.release_date|date('Y') }}</span></span>
                 <span class="keystone">{{ game.keystone_tag }}</span>
                 <span>${{ game.price / 100 }}</span>
-                <span>${{ game.discount_price / 100 }}</span>
+                <span>${{ game.discount_price / 100 }}{%- if game.discount %}<i class="discount">-{{ game.discount }}%</i>{% endif %}</span>
             </a>
             {% endfor %}
         </ol>
@@ -329,7 +329,7 @@
                 <span>{{ game.name }} <span>{{ game.release_date|date('Y') }}</span></span>
                 <span class="keystone">{{ game.keystone_tag }}</span>
                 {% if game.discount_price %}<span>${{ game.price / 100 }}</span>{% endif %}
-                <span>${{ (game.discount_price ? game.discount_price : game.price) / 100 }}</span>
+                <span>${{ (game.discount_price ? game.discount_price : game.price) / 100 }}{%- if game.discount %}<i class="discount">-{{ game.discount }}%</i>{% endif %}</span>
             </a>
             {% endfor %}
         </ol>
