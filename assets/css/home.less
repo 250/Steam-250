@@ -1065,9 +1065,6 @@ main {
         display: flex;
         flex-flow: column;
         gap: 8px;
-        // Image height (width * inverse aspect ratio) * 6 items + v-padding + gap.
-        height: calc(54px * 448/374 * 6 + 16px * 6 + 8px * 5);
-        overflow: auto;
 
         >li {
           &:first-of-type > a > span:nth-of-type(1) {
@@ -1186,9 +1183,6 @@ main {
         display: grid;
         grid-template-columns: 125px 1fr auto;
         gap: 9px 0;
-        // Image width / aspect ratio * 6 items + v-padding + gap.
-        height: calc(125px / (231/87) * 6 + 2px * 6 + 9px * 5);
-        overflow: auto;
 
         >li {
           display: grid;
@@ -1375,9 +1369,6 @@ main {
           flex-flow: column;
           gap: 6px;
           min-width: 290px;
-          // Image height * 5 items + v-padding + gap.
-          height: calc(38px * 5 + 2px * 5 + 6px * 4);
-          overflow: auto;
 
           >li {
             >a {
@@ -1595,11 +1586,7 @@ main {
       }
 
       // Let the whole page scroll; never trap it inside capped subsection lists.
-      &.wk >ol,
-      &.\31 \/2 >ol,
-      &.\31 \/3 >ol,
-      &.tag >section >ol {
-        height: auto;
+      &.wk >ol {
         max-height: none;
         overflow: visible;
       }
