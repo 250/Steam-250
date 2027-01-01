@@ -70,7 +70,7 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
     public function export(): array
     {
         $rankings = array_combine(
-            array_map(fn ($r) => $r->getId(), $this->rankings),
+            array_map(fn ($r) => $r instanceof AnnualRanking ? 'annual' : $r->getId(), $this->rankings),
             array_map(
                 fn (Ranking $ranking) =>
                     [
@@ -206,7 +206,8 @@ class HomePage extends StaticPage implements PreviousDatabaseAware
             GlobalTopSellersRanking::class,
 			TrendRanking::class,
 			HiddenGemsRanking::class,
-			date('Y'),
+			// Give new releases two weeks to populate the annual ranking.
+			date('Y', strtotime('-2 weeks')),
 			RollingWeekRanking::class,
 			MostPlayedRanking::class,
 			UsdUnder5Ranking::class,
