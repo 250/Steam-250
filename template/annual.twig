@@ -19,6 +19,11 @@
         and old games are released on Steam.
     </p>
     {% endif %}
+    {% if ranking.year is defined and year >= 2010 and year < 'now'|date('Y') %}
+    <p class="tip">
+        See the <a href="{{ club250 }}/ranking/250/year/{{ year }}#1">frozen {{ year }} ranking</a> at year end.
+    </p>
+    {% endif %}
     <p class="tip">
         Compare with <a href="/reviews/{{ (ranking.year ?? 'old') ~ ext }}">most reviewed games {{ desc }}</a>.
     </p>
